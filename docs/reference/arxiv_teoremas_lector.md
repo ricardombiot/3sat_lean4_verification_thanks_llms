@@ -62,8 +62,11 @@ programación dinámica sobre anchura de incidencia, 4^k por bolsa; es la tabla 
 una ventana de k+1 ids. La prueba de anchura 2 ya tiene las dos piezas que pide Freuder:
 
 1. **el paso** (una variable nueva, conjuntos de extensión booleanos): Helly de tríos, Corolario 1 de Zhang–Yap
-   con m = 2. Es combinatoria pura; se formaliza sin Mathlib en un módulo pequeño (`SmallHelly.lean`) y no depende
-   de k;
+   con m = 2. Es combinatoria pura y no depende de k. **Hecho** en
+   [`SmallHelly.lean`](../../lean/improves_bingo/AbsSatBingo/Model/SmallHelly.lean): `small_helly` (Lema 2, por
+   contrarrecíproco en vez de inducción), `bool_helly` (E con cada pareja de S: tríos contando E),
+   `bool_helly_pairs` (E = todo `Bool`: bastan las parejas) y `bool_helly_needs_E` (sin E en las parejas no basta).
+   Axiomas: `propext`, `Classical.choice`, `Quot.sound`;
 2. **el prefijo**: el pegado por el separador de la bolsa (`sep_three`/`PegF`), que hoy funciona porque la bolsa cabe
    en una ventana. Con ventanas de k+1, la bolsa vuelve a caber y el argumento se traslada; el coste es el de la
    tabla de una bolsa (2^(k+1) filas, como en Samer–Szeider).
