@@ -195,3 +195,4 @@ import AbsSatBingo.Model.SmallHelly
 import AbsSatBingo.Model.Freuder
 import AbsSatBingo.Model.FreuderTD
 import AbsSatBingo.Model.FreuderProj
+import AbsSatBingo.Model.MachineProj

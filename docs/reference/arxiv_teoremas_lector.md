@@ -89,10 +89,14 @@ en ese orden y toda elección consistente se completa a una solución).
 **proyección de las soluciones sobre cada bolsa** (`ProjCons`). Demostrado: con `ProjCons` en el prefijo, el lector
 en el orden `tdRank` avanza un puesto sin cambiar el prefijo (`projCons_ext`) y llega a una solución
 (`reader_proj`); desde el vacío, `ProjCons` es la satisfacibilidad (`projCons_zero`). La prueba **no usa el tamaño de
-la bolsa**. Queda una sola pieza, la que depende de la ventana: que lo que guarda la máquina en la ventana `cut t`
-que lee la bolsa `t` sea esa proyección (con ventanas y bolsas de tres lo da `machineExactW_td`; el enunciado formal
-que une `ProjCons` con los nodos de la máquina no está escrito). Con bolsas de `k + 1`, esa pieza es la que pide una
-ventana de `k + 1`.
+la bolsa**. La pieza que depende de la ventana está en
+[`MachineProj.lean`](../../lean/improves_bingo/AbsSatBingo/Model/MachineProj.lean): `alive_iff_proj` (toda fórmula
+con máquina exacta: un trozo de lo que lee la ventana del paso `k` lo lleva un nodo vivo si y solo si lo usa una
+solución; exactitud en un sentido, ninguna solución perdida en el otro), `projCons_iff_machine` (`ProjCons` es lo
+que lleva la máquina en las ventanas `tdCut t` de la acolchada, sin hipótesis) y `reader_machine_td` (el lector de
+Freuder que comprueba cada bolsa contra los nodos vivos de su ventana llega sin retroceder a una solución). **Puente
+w = 2 cerrado.** Para anchura `k`, lo único que no se traslada es `alive_iff_proj` aplicado a la bolsa: pide que una
+ventana lea la bolsa entera, es decir, ventanas de `k + 1`.
 
 Esto es un **cambio de la máquina** (anchura de la ventana como parámetro), con coste acotado por la anchura. La
 alternativa sin cambiar la máquina —que los tríos basten también en anchura 3— no tiene apoyo en lo leído: en la
