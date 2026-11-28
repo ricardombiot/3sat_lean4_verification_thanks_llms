@@ -75,8 +75,15 @@ una ventana de k+1 ids. La prueba de anchura 2 ya tiene las dos piezas que pide 
 sin la máquina (la ventana de tres está fijada en `PathNodeId`, en la base `improves_bin`): `freuder`
 (`Width φ rk w ∧ LocalCons φ (w+1) ⇒ DirExt φ rk`, sin retroceso en el orden `rk`), `sat_of_dirExt` (toda elección
 consistente se completa a una solución), `ext_of_pairs` y `localCons_of_pairs` (la extensión en un paso se comprueba
-por parejas de cláusulas, vía `bool_helly_pairs`). Falta el puente: que lo que guarda la máquina sea consistente
-`w + 1` sobre los padres.
+por parejas de cláusulas, vía `bool_helly_pairs`).
+
+**Puente w = 2, mitad estructural, hecho** en
+[`FreuderTD.lean`](../../lean/improves_bingo/AbsSatBingo/Model/FreuderTD.lean): `width_two_of_tdec` (la misma
+`TDec` de `machineExactW_td` da un orden de anchura 2 de Freuder: por profundidad de la cima de cada variable, una
+cláusula que se cierra en `x` está en la bolsa de la cima de `x`) y `freuder_td` (con `LocalCons φ 3`, sin retroceso
+en ese orden y toda elección consistente se completa a una solución). Falta la otra mitad: `LocalCons φ 3` es sobre
+la fórmula, y en la máquina hace ese papel lo que guarda (los tríos de la ventana); que eso equivale a la consistencia
+3 sobre los padres no está demostrado.
 
 Esto es un **cambio de la máquina** (anchura de la ventana como parámetro), con coste acotado por la anchura. La
 alternativa sin cambiar la máquina —que los tríos basten también en anchura 3— no tiene apoyo en lo leído: en la
