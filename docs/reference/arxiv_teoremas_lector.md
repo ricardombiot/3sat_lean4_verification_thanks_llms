@@ -71,6 +71,13 @@ una ventana de k+1 ids. La prueba de anchura 2 ya tiene las dos piezas que pide 
    en una ventana. Con ventanas de k+1, la bolsa vuelve a caber y el argumento se traslada; el coste es el de la
    tabla de una bolsa (2^(k+1) filas, como en Samer–Szeider).
 
+**Enunciado abstracto, hecho** en [`Freuder.lean`](../../lean/improves_bingo/AbsSatBingo/Model/Freuder.lean),
+sin la máquina (la ventana de tres está fijada en `PathNodeId`, en la base `improves_bin`): `freuder`
+(`Width φ rk w ∧ LocalCons φ (w+1) ⇒ DirExt φ rk`, sin retroceso en el orden `rk`), `sat_of_dirExt` (toda elección
+consistente se completa a una solución), `ext_of_pairs` y `localCons_of_pairs` (la extensión en un paso se comprueba
+por parejas de cláusulas, vía `bool_helly_pairs`). Falta el puente: que lo que guarda la máquina sea consistente
+`w + 1` sobre los padres.
+
 Esto es un **cambio de la máquina** (anchura de la ventana como parámetro), con coste acotado por la anchura. La
 alternativa sin cambiar la máquina —que los tríos basten también en anchura 3— no tiene apoyo en lo leído: en la
 literatura lo local basta solo cuando el esquema de lo guardado es acíclico (Atserias–Kolaitis, Teor. 3), y con bolsas

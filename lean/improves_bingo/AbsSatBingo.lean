@@ -192,3 +192,4 @@ import AbsSatBingo.Model.ForbidOnBagTree
 import AbsSatBingo.Model.ForbidOnBagPad
 import AbsSatBingo.Model.ForbidOnBagLines
 import AbsSatBingo.Model.SmallHelly
+import AbsSatBingo.Model.Freuder
