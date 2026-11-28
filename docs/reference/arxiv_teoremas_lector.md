@@ -81,9 +81,18 @@ por parejas de cláusulas, vía `bool_helly_pairs`).
 [`FreuderTD.lean`](../../lean/improves_bingo/AbsSatBingo/Model/FreuderTD.lean): `width_two_of_tdec` (la misma
 `TDec` de `machineExactW_td` da un orden de anchura 2 de Freuder: por profundidad de la cima de cada variable, una
 cláusula que se cierra en `x` está en la bolsa de la cima de `x`) y `freuder_td` (con `LocalCons φ 3`, sin retroceso
-en ese orden y toda elección consistente se completa a una solución). Falta la otra mitad: `LocalCons φ 3` es sobre
-la fórmula, y en la máquina hace ese papel lo que guarda (los tríos de la ventana); que eso equivale a la consistencia
-3 sobre los padres no está demostrado.
+en ese orden y toda elección consistente se completa a una solución).
+
+**La otra mitad, con la hipótesis corregida**, en
+[`FreuderProj.lean`](../../lean/improves_bingo/AbsSatBingo/Model/FreuderProj.lean). `LocalCons φ 3` pide demasiado
+(que toda pareja de variables, aunque sean de bolsas distintas, se extienda); lo que la máquina exacta da es la
+**proyección de las soluciones sobre cada bolsa** (`ProjCons`). Demostrado: con `ProjCons` en el prefijo, el lector
+en el orden `tdRank` avanza un puesto sin cambiar el prefijo (`projCons_ext`) y llega a una solución
+(`reader_proj`); desde el vacío, `ProjCons` es la satisfacibilidad (`projCons_zero`). La prueba **no usa el tamaño de
+la bolsa**. Queda una sola pieza, la que depende de la ventana: que lo que guarda la máquina en la ventana `cut t`
+que lee la bolsa `t` sea esa proyección (con ventanas y bolsas de tres lo da `machineExactW_td`; el enunciado formal
+que une `ProjCons` con los nodos de la máquina no está escrito). Con bolsas de `k + 1`, esa pieza es la que pide una
+ventana de `k + 1`.
 
 Esto es un **cambio de la máquina** (anchura de la ventana como parámetro), con coste acotado por la anchura. La
 alternativa sin cambiar la máquina —que los tríos basten también en anchura 3— no tiene apoyo en lo leído: en la

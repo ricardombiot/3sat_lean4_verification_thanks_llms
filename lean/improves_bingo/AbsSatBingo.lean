@@ -194,3 +194,4 @@ import AbsSatBingo.Model.ForbidOnBagLines
 import AbsSatBingo.Model.SmallHelly
 import AbsSatBingo.Model.Freuder
 import AbsSatBingo.Model.FreuderTD
+import AbsSatBingo.Model.FreuderProj
