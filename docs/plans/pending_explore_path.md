@@ -1,7 +1,7 @@
 # Caminos pendientes: que el paso k+1 tenga nodos de caminos solución
 
 **Estado: camino 1 cerrado (el lector original decide Horn, dual-Horn y 2-SAT sin hipótesis; es sólido siempre);
-2: anchura 2 hecha, falta el Lema 0 en w = 3; 5: aparcado (pasos 1–3 hechos; la hoja de un vivo no separa zombis); 3, 4, 6 pendientes.** Creado 2026-12-07, rama `reader-window` (tras `9c310c3`); §1 actualizado tras `f579343`.
+2: el lector original decide anchura de árbol ≤ 2 sin acolchado (`readerVerdict_iff_of_tdec`); 5: aparcado (pasos 1–3 hechos; la hoja de un vivo no separa zombis); 3, 4, 6 pendientes.** Creado 2026-12-07, rama `reader-window` (tras `9c310c3`); §1 actualizado tras `f579343`.
 
 ## 0. El hueco, en una frase
 
@@ -175,9 +175,29 @@ toca la máquina.
 >   lee entera nunca cuenta como fallo, así que «0 fallos en w = 3» puede ser en parte vacío. Falta contar esa
 >   cobertura (un `pw_out`, como el `win_out` que ya existe).
 >
-> **Abierto aquí:** (1) cobertura de `pw` en w = 3; (2) el Lema 0 en w = 3 con la noción que salga de (1). Con
-> `classRes_of_tdec`, eso daría **el lector original exacto en anchura de árbol ≤ 2 sin acolchado**; (3) `tri_td :on`;
-> (4) la dirección 2b, sin atacar.
+> **Segunda tanda (2026-12-07): anchura de árbol ≤ 2 sin acolchado, hecho.**
+>
+> * **Cobertura** (`probe_res_cover.jl`, `6b986fa`; `:off` y `:on` coinciden): `pw_out` = 0 en w = 2 en todas las
+>   instancias y 0 para los resolventes de bolsa (chain4_cross, `tri` sin acolchar). En w = 3 sí quedan sin cubrir
+>   (chain4_cross 24, de los que 6 falsea una cadena; horn_ring 3618): **w = 3 general no tiene prueba con pareja,
+>   camarilla ni cadena**. `pw_viol` = 0 en todas las filas.
+> * **No hizo falta w = 3.** `classRes_of_tdec` solo usa cláusulas de bolsa, y lo que deriva tiene ≤ 2 variables (se
+>   resuelven dos cláusulas de la bolsa sobre la variable que se elimina). Basta anchura 2 **permitiendo resolver dos
+>   axiomas de 3 variables entre sí** (lo que `Res2` excluía): ese paso lo cierra el nodo del tercer paso del primer
+>   axioma, que lo lee entero, sin pasar por `ext3`
+>   ([`axAx_step`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnRes.lean#L665)).
+> * **Lean** (`dfafed1`, sin `sorry`, axiomas estándar; comprobado con `#print axioms` y `lake build` de la librería):
+>   `ResBag`, `BagDer`, `classDer_of_tdec` (la prueba por bolsas para todo sistema con `BagDer`),
+>   `classResBag_of_tdec`; `Res2A` (= `Res2` + axioma–axioma + debilitamiento), `resp2_of_res2A` (Lema 0),
+>   `not_res2ARef`, `noZombie_classRes2A`, `readerVerdict_iff_classRes2A`,
+>   [`classRes2A_of_tdec`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnRes.lean#L295), y
+>   **[`readerVerdict_iff_of_tdec`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnRes.lean#L769)**:
+>   `Bounded φ → TDec φ → (readerVerdict φ = true ↔ Satisfiable φ)`. Es el **lector original** (`run` + `readG`,
+>   `:off`) sobre la fórmula **sin acolchar**; `TDec` es una descomposición en árbol cualquiera de anchura ≤ 2 (bolsas
+>   de 3 variables, conexión, cobertura), sin condición sobre el orden de las variables.
+>
+> **Abierto aquí:** anchura 3 (bolsas de 4 variables: la eliminación deja resolventes de 3 variables, justo donde la
+> cobertura de `pw` falla); `tri_td :on`; la dirección 2b, sin atacar.
 
 **Idea.** Los vivos tras el review se parecen a una **estrategia ganadora del defensor** en el juego existencial de k
 piedras (Kolaitis–Vardi): por cada asignación parcial pequeña que se le pida, el defensor tiene una respuesta
@@ -367,7 +387,7 @@ positivos.
 | camino | cambia la máquina | clase que daría | primer lema | coste | relación |
 |---|---|---|---|---|---|
 | 1. 2-SAT / Horn | no | 2-SAT, Horn, dual-Horn: **hecho**, lector original sin hipótesis | siguiente: Horn renombrable | — | corolario de 2 |
-| 2. juego de k piedras | no | `ClassRes2` hecho; anchura ≤ 2 sin acolchar si sale w = 3 | Lema 0 en w = 3 (y cobertura de `pw`) | medio | generaliza 1 y la anchura de árbol |
+| 2. juego de k piedras | no | **anchura de árbol ≤ 2 sin acolchar: hecho** (`ClassRes2A`) | siguiente: anchura 3 (resolventes de 3 variables) | medio | generaliza 1 y la anchura de árbol |
 | 3. autorreducción | sí (lector) | toda clase donde el veredicto es exacto | `TDec` cerrada bajo unitarios | bajo en Lean, ×n en tiempo | separa decidir de construir |
 | 4. punteros de apoyo | sí (review) | — (cambia ∀ pin por ∃ pin) | `carried_of_acyclicPtr` | medio-alto | apoyo de 5 |
 | 5. zombi mínimo | no | — (reducción `famLeaf` sin clase que la cumpla) | aparcado: hojas medidas sin contenido | — | cara negativa de 2 |
