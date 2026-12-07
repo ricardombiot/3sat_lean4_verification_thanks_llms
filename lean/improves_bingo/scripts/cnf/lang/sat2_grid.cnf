@@ -1,0 +1,14 @@
+c rejilla 3x3 2-SAT: horizontales x->y, verticales alternas -x|-y y x|y
+p cnf 9 12
+-1 2 2 0
+-2 3 3 0
+-4 5 5 0
+-5 6 6 0
+-7 8 8 0
+-8 9 9 0
+-1 -4 -4 0
+2 5 5 0
+-3 -6 -6 0
+-4 -7 -7 0
+5 8 8 0
+-6 -9 -9 0

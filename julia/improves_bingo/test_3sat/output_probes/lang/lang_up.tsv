@@ -1,0 +1,13 @@
+instance	truth	machine	reader	finals	fin_coh_viol	fin_np_viol	st	st_valid	coh_viol	np_viol	l0_viol	l0_conf	clos_viol	clos_conf	pk_fail	s1_st	s1_st_valid	s1_coh_viol	s1_np_viol	s1_l0_viol	s1_l0_conf	s1_clos_viol	s1_clos_conf	s1_pk_fail	s2_st	s2_st_valid	s2_coh_viol	s2_np_viol	s2_l0_viol	s2_l0_conf	s2_clos_viol	s2_clos_conf	s2_pk_fail	rd_ok	rd_stuck	rd_bad	w_ok	w_stuck	w_bad	secs	maxrss_mb
+clause_mix_ctrl.cnf	true	true	true	1	0	0	11	11	0	0	0	0	0	0	0	12	12	0	0	0	0	0	0	0	60	60	0	0	0	0	0	0	0	1	0	0	6	0	0	23.0	466
+clause_mix_ctrl_rev.cnf	true	true	true	1	0	0	11	11	0	0	0	0	0	0	0	12	12	0	0	0	0	0	0	0	60	60	0	0	0	0	0	0	0	1	0	0	6	0	0	22.6	466
+horn_grid.cnf	true	true	true	1	0	0	7	7	0	0	0	0	0	0	0	12	12	0	0	0	0	0	0	0	60	60	0	0	0	0	0	0	0	1	0	0	6	0	0	75.8	466
+horn_grid_rev.cnf	true	true	true	1	0	0	5	5	0	0	0	0	0	0	0	12	12	0	0	0	0	0	0	0	60	60	0	0	0	0	0	0	0	1	0	0	6	0	0	50.9	466
+horn_grid_unsat.cnf	false	false	false	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	41.5	466
+horn_grid_unsat_rev.cnf	false	false	false	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	29.4	466
+sat2_cyc.cnf	true	true	true	1	0	0	1	1	0	0	0	0	0	0	0	8	8	0	0	0	0	0	0	0	28	28	0	0	0	0	0	0	0	1	0	0	6	0	0	8.5	466
+sat2_cyc_rev.cnf	true	true	true	1	0	0	1	1	0	0	0	0	0	0	0	8	8	0	0	0	0	0	0	0	28	28	0	0	0	0	0	0	0	1	0	0	6	0	0	16.3	466
+sat2_cyc_unsat.cnf	false	false	false	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6.1	466
+sat2_cyc_unsat_rev.cnf	false	false	false	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	11.1	466
+sat2_grid.cnf	true	true	true	1	0	0	7	7	0	0	0	0	0	0	0	18	18	0	0	0	0	0	0	0	94	94	0	0	0	0	0	0	0	1	0	0	6	0	0	108.1	466
+sat2_grid_rev.cnf	true	true	true	1	0	0	5	5	0	0	0	0	0	0	0	18	18	0	0	0	0	0	0	0	94	94	0	0	0	0	0	0	0	1	0	0	6	0	0	114.3	466

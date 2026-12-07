@@ -1,0 +1,13 @@
+c rejilla 3x3 Horn: (-izq|-arriba|x), hecho x1 (UNSAT), metas -x3|-x7, -x9 (orden al revés)
+p cnf 9 11
+-1 -1 -1 0
+-7 -3 -3 0
+9 9 9 0
+-2 -4 1 0
+-3 -5 2 0
+-6 3 3 0
+-5 -7 4 0
+-6 -8 5 0
+-9 6 6 0
+-8 7 7 0
+-9 8 8 0
