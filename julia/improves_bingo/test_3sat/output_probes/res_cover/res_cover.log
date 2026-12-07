@@ -1,0 +1,34 @@
+# clause_mix.cnf	off	bolsas=-
+# clause_mix.cnf	on	bolsas=-
+# chain4_cross.cnf	off	bolsas=1,3,6;2,7,8;3,6;4,8,9;5,6,7;6,7;7,8;8,9;9
+chain4_cross.cnf	off	cierre=3	vars=3	span=10	cadena=true	cadena_falsea=false	usado=false	n=6	ej=[3, 5, 8]
+chain4_cross.cnf	off	cierre=3	vars=3	span=10	cadena=true	cadena_falsea=true	usado=false	n=2	ej=[3, 5, 8]
+chain4_cross.cnf	off	cierre=3	vars=3	span=12	cadena=true	cadena_falsea=false	usado=false	n=3	ej=[3, 5, 9]
+chain4_cross.cnf	off	cierre=3	vars=3	span=14	cadena=true	cadena_falsea=false	usado=false	n=9	ej=[1, 5, 8]
+chain4_cross.cnf	off	cierre=3	vars=3	span=14	cadena=true	cadena_falsea=true	usado=false	n=3	ej=[1, 5, 8]
+chain4_cross.cnf	off	cierre=3	vars=3	span=8	cadena=true	cadena_falsea=true	usado=false	n=1	ej=[-6, 2, 4]
+# chain4_cross.cnf	on	bolsas=1,3,6;2,7,8;3,6;4,8,9;5,6,7;6,7;7,8;8,9;9
+chain4_cross.cnf	on	cierre=3	vars=3	span=10	cadena=true	cadena_falsea=false	usado=false	n=6	ej=[3, 5, 8]
+chain4_cross.cnf	on	cierre=3	vars=3	span=10	cadena=true	cadena_falsea=true	usado=false	n=2	ej=[3, 5, 8]
+chain4_cross.cnf	on	cierre=3	vars=3	span=12	cadena=true	cadena_falsea=false	usado=false	n=3	ej=[3, 5, 9]
+chain4_cross.cnf	on	cierre=3	vars=3	span=14	cadena=true	cadena_falsea=false	usado=false	n=9	ej=[1, 5, 8]
+chain4_cross.cnf	on	cierre=3	vars=3	span=14	cadena=true	cadena_falsea=true	usado=false	n=3	ej=[1, 5, 8]
+chain4_cross.cnf	on	cierre=3	vars=3	span=8	cadena=true	cadena_falsea=true	usado=false	n=1	ej=[-6, 2, 4]
+# horn_ring.cnf	off	bolsas=-
+horn_ring.cnf	off	cierre=3	vars=3	span=10	cadena=true	cadena_falsea=false	usado=false	n=804	ej=[-10, -5, 8]
+horn_ring.cnf	off	cierre=3	vars=3	span=12	cadena=true	cadena_falsea=false	usado=false	n=603	ej=[-6, -4, 10]
+horn_ring.cnf	off	cierre=3	vars=3	span=14	cadena=true	cadena_falsea=false	usado=false	n=804	ej=[-11, -4, 9]
+horn_ring.cnf	off	cierre=3	vars=3	span=16	cadena=true	cadena_falsea=false	usado=false	n=804	ej=[-9, -7, 1]
+horn_ring.cnf	off	cierre=3	vars=3	span=8	cadena=true	cadena_falsea=false	usado=false	n=603	ej=[-11, -9, 7]
+# horn_ring.cnf	on	bolsas=-
+horn_ring.cnf	on	cierre=3	vars=3	span=10	cadena=true	cadena_falsea=false	usado=false	n=804	ej=[-10, -5, 8]
+horn_ring.cnf	on	cierre=3	vars=3	span=12	cadena=true	cadena_falsea=false	usado=false	n=603	ej=[-6, -4, 10]
+horn_ring.cnf	on	cierre=3	vars=3	span=14	cadena=true	cadena_falsea=false	usado=false	n=804	ej=[-11, -4, 9]
+horn_ring.cnf	on	cierre=3	vars=3	span=16	cadena=true	cadena_falsea=false	usado=false	n=804	ej=[-9, -7, 1]
+horn_ring.cnf	on	cierre=3	vars=3	span=8	cadena=true	cadena_falsea=false	usado=false	n=603	ej=[-11, -9, 7]
+# sat2_cyc.cnf	off	bolsas=-
+# sat2_cyc.cnf	on	bolsas=-
+# sat2_cyc_unsat.cnf	off	bolsas=-
+# sat2_cyc_unsat.cnf	on	bolsas=-
+# tri.cnf	off	bolsas=1,2,4;2,3,5;1,2,3;1,3,6;3,6;6
+# tri.cnf	on	bolsas=1,2,4;2,3,5;1,2,3;1,3,6;3,6;6

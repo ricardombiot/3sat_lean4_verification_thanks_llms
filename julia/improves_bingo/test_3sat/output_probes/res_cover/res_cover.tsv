@@ -1,0 +1,13 @@
+instance	mode	truth	machine	bags	finals	st	st_valid	der_2	pw_viol_2	pw_out_2	ch_cov_2	ch_viol_2	used_2	empty_valid_2	empty_inv_2	der_3	pw_viol_3	pw_out_3	ch_cov_3	ch_viol_3	used_3	empty_valid_3	empty_inv_3	der_b	pw_viol_b	pw_out_b	ch_cov_b	ch_viol_b	used_b	empty_valid_b	empty_inv_b	rd_ok	rd_stuck	rd_bad	secs	maxrss_mb
+clause_mix.cnf	off	true	true	-	1	83	83	200	0	0	0	0	0	0	0	526	0	0	0	0	0	0	0	-	-	-	-	-	-	-	-	1	0	0	1.1	530
+clause_mix.cnf	on	true	true	-	1	83	83	200	0	0	0	0	0	0	0	526	0	0	0	0	0	0	0	-	-	-	-	-	-	-	-	1	0	0	21.3	533
+chain4_cross.cnf	off	true	true	9	1	173	173	294	0	0	0	0	0	0	0	596	0	24	24	6	0	0	0	262	0	0	0	0	0	0	0	1	0	0	3.7	572
+chain4_cross.cnf	on	true	true	9	1	173	173	294	0	0	0	0	0	0	0	596	0	24	24	6	0	0	0	262	0	0	0	0	0	0	0	1	0	0	213.2	590
+horn_ring.cnf	off	true	true	-	1	67	67	7193	0	0	0	0	0	0	0	40090	0	3618	3618	0	0	0	0	-	-	-	-	-	-	-	-	1	0	0	2.2	711
+horn_ring.cnf	on	true	true	-	1	67	67	7193	0	0	0	0	0	0	0	40090	0	3618	3618	0	0	0	0	-	-	-	-	-	-	-	-	1	0	0	38.0	725
+sat2_cyc.cnf	off	true	true	-	1	37	37	2970	0	0	0	0	0	0	0	2970	0	0	0	0	0	0	0	-	-	-	-	-	-	-	-	1	0	0	0.2	725
+sat2_cyc.cnf	on	true	true	-	1	37	37	2970	0	0	0	0	0	0	0	2970	0	0	0	0	0	0	0	-	-	-	-	-	-	-	-	1	0	0	6.4	725
+sat2_cyc_unsat.cnf	off	false	false	-	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	-	-	-	-	-	-	-	-	0	0	0	0.2	725
+sat2_cyc_unsat.cnf	on	false	false	-	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	-	-	-	-	-	-	-	-	0	0	0	6.2	725
+tri.cnf	off	true	true	6	1	85	85	165	0	0	0	0	0	0	0	401	0	0	0	0	0	0	0	152	0	0	0	0	0	0	0	1	0	0	0.4	725
+tri.cnf	on	true	true	6	1	85	85	165	0	0	0	0	0	0	0	401	0	0	0	0	0	0	0	152	0	0	0	0	0	0	0	1	0	0	11.7	725
