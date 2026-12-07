@@ -1,0 +1,12 @@
+instance	mode	truth	machine	reader	finals	st	st_valid	coh_viol	np_viol	ax_clq_viol	ax_pw_viol	ext2_fail	ext3_fail	der_2	pw_viol_2	clq_viol_2	win_viol_2	win_out_2	empty_valid_2	empty_inv_2	der_3	pw_viol_3	clq_viol_3	win_viol_3	win_out_3	empty_valid_3	empty_inv_3	der_4	pw_viol_4	clq_viol_4	win_viol_4	win_out_4	empty_valid_4	empty_inv_4	rd_ok	rd_stuck	rd_bad	secs	maxrss_mb
+clause_mix.cnf	off	true	true	true	1	83	83	0	0	13	0	0	90	200	0	0	0	2	0	0	526	0	2	0	213	0	0	1050	0	6	0	737	0	0	1	0	0	1.2	532
+clause_mix.cnf	on	true	true	true	1	83	83	0	0	13	0	0	90	200	0	0	0	2	0	0	526	0	2	0	213	0	0	1050	0	6	0	737	0	0	1	0	0	21.4	535
+chain4_cross.cnf	off	true	true	true	1	173	173	0	0	72	0	0	1450	294	0	0	0	31	0	0	596	0	44	0	333	0	0	1363	6	225	0	1100	0	0	1	0	0	6.2	626
+chain4_cross.cnf	on	true	true	true	1	173	173	0	0	72	0	0	1445	294	0	0	0	31	0	0	596	0	44	0	333	0	0	1363	0	222	0	1100	0	0	1	0	0	213.6	636
+horn_ring.cnf	off	true	true	true	1	67	67	0	0	0	0	0	0	7193	0	0	0	3618	0	0	40090	0	0	0	34773	0	0	128530	0	0	0	123213	0	0	1	0	0	23.7	671
+horn_ring.cnf	on	true	true	true	1	67	67	0	0	0	0	0	0	7193	0	0	0	3618	0	0	40090	0	0	0	34773	0	0	128530	0	0	0	123213	0	0	1	0	0	60.6	678
+sat2_cyc.cnf	off	true	true	true	1	37	37	0	0	0	0	0	0	2970	0	0	0	1776	0	0	2970	0	0	0	1776	0	0	2970	0	0	0	1776	0	0	1	0	0	0.3	678
+sat2_cyc.cnf	on	true	true	true	1	37	37	0	0	0	0	0	0	2970	0	0	0	1776	0	0	2970	0	0	0	1776	0	0	2970	0	0	0	1776	0	0	1	0	0	6.6	678
+sat2_cyc_unsat.cnf	off	false	false	false	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0.1	678
+sat2_cyc_unsat.cnf	on	false	false	false	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6.2	678
+tri_td.cnf	off	true	true	true	1	365	365	0	0	607	0	0	0	321	0	0	0	13	0	0	755	0	208	0	444	0	0	2753	0	1107	0	2442	0	0	1	0	0	141.6	1241
