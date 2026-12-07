@@ -60,6 +60,19 @@ def horn_grid(unsat):
     return 9, cls, d
 
 
+def horn_ring(unsat):
+    """Anillo Horn de 10: x_i ⇒ x_{i+1} (con vuelta), cuerdas Horn (¬x_i ∨ ¬x_{i+5} ∨ x_{i+2}), hecho x1 y una meta
+    negativa solo con `unsat` (¬x4 ∨ ¬x9, que el anillo fuerza a falso)."""
+    n = 11
+    cls = [[-i, i % 10 + 1] for i in range(1, 11)]
+    cls += [[-1, -6, 3], [-2, -7, 4], [-3, -8, 11]]
+    cls.append([1])
+    cls.append([-4, -9] if unsat else [-11, -5, 1])
+    cls.append([-11, 2, 2])
+    d = "anillo Horn de 10 con cuerdas, hecho x1, " + ("meta -x4|-x9 (UNSAT)" if unsat else "sin meta negativa: -x11|-x5|x1")
+    return n, cls, d
+
+
 def as3(c):
     return c + [c[-1]] * (3 - len(c))
 
@@ -90,6 +103,8 @@ def main():
     write("sat2_cyc_unsat", *sat2_cycle(True))
     write("horn_grid", *horn_grid(False))
     write("horn_grid_unsat", *horn_grid(True))
+    write("horn_ring", *horn_ring(False))
+    write("horn_ring_unsat", *horn_ring(True))
     mix = [[-1, -2, -4], [-2, -3, -5], [-1, -3, -6], [4, 5, 6]]
     write("clause_mix_ctrl", 6, mix, "clause_mix (control, 3-SAT general)")
 

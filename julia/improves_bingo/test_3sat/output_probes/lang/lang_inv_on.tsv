@@ -1,0 +1,17 @@
+instance	mode	truth	machine	ent_st	ent_sel_viol	ent_pair_viol	ent_np_viol	flt_st	flt_novict	flt_sel_viol	flt_pair_viol	flt_np_viol	secs	maxrss_mb
+clause_mix_ctrl.cnf	on	true	true	51	0	0	0	84	38	0	0	0	7.4	428
+clause_mix_ctrl_rev.cnf	on	true	true	51	0	0	0	84	38	0	0	0	7.0	434
+horn_grid.cnf	on	true	true	101	0	0	0	149	85	0	0	0	90.8	436
+horn_grid_rev.cnf	on	true	true	96	0	0	0	144	80	0	0	0	58.0	436
+horn_grid_unsat.cnf	on	false	false	93	0	0	0	139	81	0	0	0	77.0	436
+horn_grid_unsat_rev.cnf	on	false	false	93	0	0	0	142	78	0	0	0	55.1	436
+horn_ring.cnf	on	true	true	136	0	0	0	179	133	0	0	0	69.8	436
+horn_ring_rev.cnf	on	true	true	137	0	0	0	206	108	0	0	0	466.6	436
+horn_ring_unsat.cnf	on	false	false	131	0	0	0	175	129	0	0	0	76.6	436
+horn_ring_unsat_rev.cnf	on	false	false	126	0	0	0	190	104	0	0	0	343.3	436
+sat2_cyc.cnf	on	true	true	91	0	0	0	121	89	0	0	0	12.1	436
+sat2_cyc_rev.cnf	on	true	true	87	0	0	0	127	75	0	0	0	26.0	436
+sat2_cyc_unsat.cnf	on	false	false	89	0	0	0	120	88	0	0	0	12.3	436
+sat2_cyc_unsat_rev.cnf	on	false	false	84	0	0	0	124	74	0	0	0	20.1	436
+sat2_grid.cnf	on	true	true	111	0	0	0	163	91	0	0	0	87.9	436
+sat2_grid_rev.cnf	on	true	true	111	0	0	0	170	84	0	0	0	108.1	436

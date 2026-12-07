@@ -1,0 +1,5 @@
+instance	finals	pins	on_valid	off_valid	off_only	on_only	off_alive_gt	secs	maxrss_mb
+clause_mix_ctrl.cnf	1	72	72	72	0	0	0	21.8	422
+horn_grid.cnf	1	75	72	72	0	0	0	75.1	422
+horn_ring.cnf	1	66	66	66	0	0	0	40.7	422
+sat2_cyc.cnf	1	36	36	36	0	0	0	9.9	422
