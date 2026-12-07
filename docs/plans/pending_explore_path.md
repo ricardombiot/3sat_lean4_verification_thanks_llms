@@ -1,6 +1,7 @@
 # Caminos pendientes: que el paso k+1 tenga nodos de caminos solución
 
-**Estado: caminos pendientes, nada hecho.** 2026-12-07, rama `reader-window` (tras `9c310c3`).
+**Estado: camino 1 cerrado (el lector original decide Horn, dual-Horn y 2-SAT sin hipótesis; es sólido siempre);
+2–6 pendientes.** Creado 2026-12-07, rama `reader-window` (tras `9c310c3`); §1 actualizado tras `f579343`.
 
 ## 0. El hueco, en una frase
 
@@ -29,6 +30,73 @@ fórmulas con `clause_mix`, `--heap-size-hint` y corte por `Sys.maxrss`, en el m
 ---
 
 ## 1. Clases por lenguaje: 2-SAT y Horn
+
+> **Avance (2026-12-07).** Todo en
+> [`ForbidOnUnit.lean`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnit.lean) (`39e878c`, sin `sorry`,
+> axiomas estándar) y sonda `julia/improves_bingo/test_3sat/probe_lang_up.jl` (`f59130c`).
+>
+> * **(a)+(b) en un solo enunciado**: [`ClassUP`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnit.lean#L62)
+>   (para todo conjunto de unitarios, si la propagación no llega a un par contrario, hay solución que los cumple).
+>   [`classUP_horn`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnit.lean#L114) (modelo mínimo) y
+>   [`classUP_twoLike`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnit.lean#L170) (2-SAT satisfacible; no
+>   hizo falta la consistencia de caminos).
+> * **Lema 0, en cualquier orden**:
+>   [`fixedLit_of_derives`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnit.lean#L302) y
+>   [`not_upConflict`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnit.lean#L341), para estados cerrados con
+>   `Coh` (`Snd φ (fun _ => True)`) y `NoProhib`. El riesgo del orden no se materializó.
+> * **Cierre**: [`pinKeepsOn_of_class`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnit.lean#L489) (en
+>   `ClassUP`, todo conjunto de pines que `pinOn` deja válido conserva una solución y el estado la lleva);
+>   [`pinKeepsOn_twoLike`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnit.lean#L510) **sin hipótesis**;
+>   [`pinKeepsOn_horn`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnit.lean#L502) con `Coh` y `NoProhib`
+>   como hipótesis.
+> * **Medida** (12 ejecuciones: rejilla 2-SAT, ciclo de implicaciones con cuerdas SAT/UNSAT, rejilla Horn SAT/UNSAT,
+>   `clause_mix`; orden natural y al revés; pico 473 MB, 513 s): veredictos exactos en las 12, lector por ventanas
+>   48/48, 632 estados válidos (100 con un literal fijado, 484 con dos), **0 fallos** de Lema 0, cierre por
+>   propagación, `Coh`, `NoProhib` y pines que pierden soluciones. Las 4 insatisfacibles las descarta ya la máquina:
+>   no prueban el Lema 0.
+> * **Corrección a la versión anterior de este documento**: 2-SAT no estaba vacío; el lector `:on` ya estaba cerrado
+>   sin hipótesis por la mayoría
+>   ([`reader_on_twoLike`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnRead.lean#L181)). Lo nuevo en 2-SAT es
+>   la vía por autorreducción, que es la que sirve para Horn.
+>
+> **Segunda tanda (2026-12-07): cerrado.**
+>
+> * **Horn sin hipótesis** ([`ForbidOnUnitFree.lean`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitFree.lean),
+>   `68d108f`). No hizo falta el semirretículo: la familia del invariante (`SelE`) solo pide la clave de la entrada,
+>   así que es cerrada por mayoría en **cualquier** fórmula, y el «filtro sin víctimas» lo cierra `PairCl` (toda pareja
+>   de vecinos tiene un vecino común en cada paso) en lugar de la completitud. Invariante
+>   [`EntC`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitFree.lean#L115) por filtro, llegada y unión
+>   ([`cInv_steps`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitFree.lean#L554));
+>   [`coh_final`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitFree.lean#L611): `Coh` y `NoProhib` en todo
+>   estado final de `runM .on`, **para toda fórmula**;
+>   [`pinKeepsOn_classUP`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitFree.lean#L624),
+>   [`pinKeepsOn_horn_free`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitFree.lean#L630),
+>   [`classUP_dualHorn`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitFree.lean#L50).
+> * **Lector original** ([`ForbidOnUnitOff.lean`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitOff.lean),
+>   `f579343`). No hay puente directo `:on` → `:off` (la validez no se traslada; `readG` corre sobre `run φ`); en su
+>   lugar, el mismo invariante en la máquina `:off`
+>   ([`lInvOff_steps`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitOff.lean#L184)) y en los estados que
+>   visita el lector ([`visInv`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitOff.lean#L283)), y el Lema 0,
+>   que no mira el modo.
+>   [`noZombie_classUP`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitOff.lean#L319): en `ClassUP` no hay
+>   zombis visitados.
+>   [`readerVerdict_sound`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitOff.lean#L419): **si el lector
+>   dice SAT, la fórmula es satisfacible, para toda fórmula**.
+>   [`readerVerdict_iff_classUP`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitOff.lean#L438),
+>   [`_horn`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitOff.lean#L443),
+>   [`_dualHorn`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitOff.lean#L446),
+>   [`_twoLike`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnUnitOff.lean#L451): el lector original decide
+>   esas clases sin hipótesis. Axiomas: `propext`, `Classical.choice`, `Quot.sound`.
+> * **Medida** (parcial al escribir esto): invariante `:on` en 9/16 ejecuciones, 889 entradas, 1306 filtrados (830 sin
+>   víctimas), 0 fallos; `:off` pendiente. Pin `:on` frente a `:off`: 249 pines, misma validez en los 249, `:off`
+>   nunca deja más vivos.
+>
+> **Qué cambia para el resto del documento.** Con `readerVerdict_sound` para toda fórmula, **el hueco del lector es
+> solo la completitud**: en cualquier clase nueva basta `NoZombie` en los estados visitados, y `ClassUP` la da sin más
+> trabajo de máquina (p. ej. Horn renombrable). Los caminos 2–5 pueden apuntar directamente a `NoZombie`/`ClassUP`.
+>
+> **Abierto aquí:** cifras finales de las sondas `probe_lang_inv.jl` (`:on` y `:off`) y `probe_lang_modes.jl`;
+> Horn renombrable como siguiente instancia de `ClassUP`.
 
 **Idea.** Cambiar de eje: en lugar de restringir la forma del grafo, restringir el **tipo de cláusula**. En 2-SAT y en
 Horn, la consistencia local ya decide la satisfacibilidad, tenga el grafo la forma que tenga.
@@ -234,14 +302,14 @@ positivos.
 
 | camino | cambia la máquina | clase que daría | primer lema | coste | relación |
 |---|---|---|---|---|---|
-| 1. 2-SAT / Horn | no | 2-SAT, Horn, sin cota de anchura | Lema 0: review ⊇ propagación unitaria | bajo-medio | corolario de 2 |
+| 1. 2-SAT / Horn | no | 2-SAT, Horn, dual-Horn: **hecho**, lector original sin hipótesis | siguiente: Horn renombrable | — | corolario de 2 |
 | 2. juego de k piedras | no | toda clase de anchura acotada | 2a: estado válido ⇒ estrategia | medio | generaliza 1 y la anchura de árbol |
 | 3. autorreducción | sí (lector) | toda clase donde el veredicto es exacto | `TDec` cerrada bajo unitarios | bajo en Lean, ×n en tiempo | separa decidir de construir |
 | 4. punteros de apoyo | sí (review) | — (cambia ∀ pin por ∃ pin) | `carried_of_acyclicPtr` | medio-alto | apoyo de 5 |
 | 5. zombi mínimo | no | sin ciclos retorcidos largos | zombi mínimo ⇒ ciclo | medio | cara negativa de 2 |
 | 6. contar | sí | — | — | alto | aparcado |
 
-**Orden:** **1** (empezando por 2-SAT, que tiene anchura estricta y vale por las dos vías) → **2** → **3**. Los caminos
+**Orden:** **1** (hecho) → **2** → **3**. Desde `readerVerdict_sound`, cada camino solo tiene que dar completitud. Los caminos
 4 y 5 son apoyos que se abren si 1–2 se atascan en un sitio concreto; el 6 queda aparcado.
 
 **Cómo encaja con [`ventana_k1.md`](ventana_k1.md).** Ese plan sigue el eje de la **estructura** (anchura de árbol k
