@@ -1,0 +1,2 @@
+instance	finals	rd_ok	rd_stuck	i_st	i_req1	i_req2	i_req0	i_u_pair	i_u_nodeP	i_u_nodeS	i_u_par	i_u_son	i_sw	i_leaf	i_peel	i_nopeel	i_pw0	ii_st	ii_req1	ii_req2	ii_req0	ii_u_pair	ii_u_nodeP	ii_u_nodeS	ii_u_par	ii_u_son	ii_sw	ii_leaf	ii_peel	ii_nopeel	ii_pw0	i_stuck	ii_stuck	secs	maxrss_mb
+clause_mix.cnf	1	1	0	11	272613	174375	0	220443	462	428	25898	25382	1	0	1	10	0	693	21817127	12954334	0	17776191	35029	33043	1999706	1973158	27	0	27	666	0	1:1,3:2,5:2,7:2,9:2,11:1	1:125,3:180,5:165,7:111,9:65,11:20	34.1	978

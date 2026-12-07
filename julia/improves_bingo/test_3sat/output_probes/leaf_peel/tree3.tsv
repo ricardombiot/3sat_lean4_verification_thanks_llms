@@ -1,0 +1,2 @@
+instance	finals	rd_ok	rd_stuck	i_st	i_req1	i_req2	i_req0	i_u_pair	i_u_nodeP	i_u_nodeS	i_u_par	i_u_son	i_sw	i_leaf	i_peel	i_nopeel	i_pw0	ii_st	ii_req1	ii_req2	ii_req0	ii_u_pair	ii_u_nodeP	ii_u_nodeS	ii_u_par	ii_u_son	ii_sw	ii_leaf	ii_peel	ii_nopeel	ii_pw0	i_stuck	ii_stuck	secs	maxrss_mb
+tree3.cnf	1	1	0	9	116186	78233	0	91877	211	211	11855	12032	2	0	2	7	0	366	7780502	4680124	0	6210233	13921	13921	765138	777289	28	0	28	338	0	1:1,3:2,5:1,7:1,9:2	1:98,3:129,5:64,7:41,9:6	12.3	821
