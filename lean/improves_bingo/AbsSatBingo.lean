@@ -181,6 +181,7 @@ import AbsSatBingo.Model.ForbidOnTriLine
 import AbsSatBingo.Model.ForbidOnWinRead
 import AbsSatBingo.Model.ForbidOnWinPin
 import AbsSatBingo.Model.ForbidOnTwoWitness
+import AbsSatBingo.Model.ForbidOnUnit
 import AbsSatBingo.Model.ForbidOnWinBridge
 import AbsSatBingo.Model.ForbidOnGluePeg
 import AbsSatBingo.Model.ForbidOnGluePegF
