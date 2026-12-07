@@ -203,3 +203,4 @@ import AbsSatBingo.Model.FreuderProj
 import AbsSatBingo.Model.MachineProj
 import AbsSatBingo.Model.ZombieMin
 import AbsSatBingo.Model.SupportGraph
+import AbsSatBingo.Model.LeafTwoWitness
