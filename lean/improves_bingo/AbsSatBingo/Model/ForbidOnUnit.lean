@@ -421,7 +421,7 @@ theorem stepVar_lt (hb : Bounded φ) {k : Int} (h0 : 0 < k) (hm : k ≠ midFusio
 /-- **Lo que fija un pin es un literal fijado.** Si todo vivo del paso de `r` es `r`, una asignación que pone ciertos
 todos los literales fijados del estado elige `r` en su paso. -/
 theorem sel_of_pinned (hb : Bounded φ) {g : GPathB} (hcoh : Snd φ (fun _ => True) g) (hcl : ClosedState g)
-    (hv : g.isValid = true) {r : NodeId} (hr1 : 1 ≤ r.step) (hr2 : r.step < g.current_step)
+    (hv : g.isValid = true) {r : NodeId} (hr1 : 0 ≤ r.step) (hr2 : r.step < g.current_step)
     (hpin : ∀ s ∈ g.alive, s.id.step = r.step → s.id = r) {a : Assign}
     (ha : ∀ l, FixedLit g l → l.v < φ.nVars → litVal a l = true) : selOfAssign φ a r.step = r := by
   obtain ⟨s, hs, hss⟩ := exists_alive_at hv (k := r.step) (by omega) hr2
@@ -460,7 +460,7 @@ theorem pinsSat_of_class (hb : Bounded φ) (hC : ClassUP φ) {g : GPathB} (hcs :
     ∃ a, Sat a φ ∧ ∀ r ∈ R, selOfAssign φ a r.step = r := by
   obtain ⟨a, hsat, hL⟩ := hC (fun l => FixedLit g l ∧ l.v < φ.nVars)
     (not_upConflict hb hcs hcoh hcl hnp hv (fun _ h => h.1) (fun _ h => h.2))
-  exact ⟨a, hsat, fun r hr => sel_of_pinned hb hcoh hcl hv (hR r hr).1 (hR r hr).2 (hpin r hr)
+  exact ⟨a, hsat, fun r hr => sel_of_pinned hb hcoh hcl hv (by have := (hR r hr).1; omega) (hR r hr).2 (hpin r hr)
     (fun l h1 h2 => hL l ⟨h1, h2⟩)⟩
 
 

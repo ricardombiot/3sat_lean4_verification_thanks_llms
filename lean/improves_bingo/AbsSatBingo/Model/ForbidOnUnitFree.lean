@@ -272,16 +272,25 @@ theorem shift_newRow (hiY : SInvB Y) (hcs : Y.current_step = T) (hT : 1 ≤ T) {
   have := List.any_eq_false.mp hsk _ hrow
   simpa using this
 
-/-- **El UP conserva el invariante.** -/
-theorem entC_upOn (hb : Bounded φ) {k : NodeId} (hiY : SInvB Y) (hcs : Y.current_step = T) (hT : 1 ≤ T)
-    (hvY : Y.isValid = true) (hda : DocsAlive Y) (hdk : d ∈ sonsOfMap φ k) (hdm : d ∈ mapNodes φ T)
+theorem pairCl_congr {A B : GPathB} (ha : A.alive = B.alive) (he : A.edges = B.edges)
+    (hc : A.current_step = B.current_step) (h : PairCl B) : PairCl A := by
+  have hadj : ∀ x w, A.Adj x w ↔ B.Adj x w := by
+    intro x w; unfold Adj adjb isAlive hasEdge; rw [ha, he]
+  intro x w hxw l h0 hl
+  obtain ⟨s, hss, h1, h2⟩ := h x w ((hadj x w).mp hxw) l h0 (by rw [← hc]; exact hl)
+  exact ⟨s, hss, (hadj x s).mpr h1, (hadj w s).mpr h2⟩
+
+/-- **La llegada conserva el invariante**, para cualquier estado `A` que salga de la fila nueva borrando y que, o
+esté cerrado (el review corrió), o sea la fila tal cual sin ventanas saltadas. Sirve para `upOn` y para `up`. -/
+theorem entC_arrival (hb : Bounded φ) {k : NodeId} (hiY : SInvB Y) (hcs : Y.current_step = T) (hT : 1 ≤ T)
+    (hda : DocsAlive Y) (hdk : d ∈ sonsOfMap φ k) (hdm : d ∈ mapNodes φ T)
     (hs : Snd φ (fun a => SelE φ T k a ∧ ∀ r ∈ reqOf φ d, selOfAssign φ a r.step = r) Y)
-    (hp : PairCl Y) (hnp : NoProhib φ Y)
-    (hvA : (Y.upOn d "" (isProhibited φ)).isValid = true) :
-    EntC φ (T + 1) d (Y.upOn d "" (isProhibited φ)) := by
+    (hp : PairCl Y) (hnp : NoProhib φ Y) {A : GPathB} (hsub : Sub A (Y.addNode d "" (isProhibited φ)))
+    (hiAe : EdgesAlive A)
+    (hcase : ClosedState A ∨ (Y.skipsWindow d (isProhibited φ) = false ∧
+      A.alive = (Y.addNode d "" (isProhibited φ)).alive ∧ A.edges = (Y.addNode d "" (isProhibited φ)).edges)) :
+    EntC φ (T + 1) d A := by
   have hd : d.step = Y.current_step := by rw [hcs]; exact mapNodes_step φ T d hdm
-  have hsub := sub_upOn_addNode (d := d) (title := "") (forb := isProhibited φ) hvY
-  have hiA : SInvB (Y.upOn d "" (isProhibited φ)) := sInvB_upOn hiY hd (by rw [hd, hcs]; omega)
   have hiN : SInvB (Y.addNode d "" (isProhibited φ)) := sInvB_addNode hiY hd (by rw [hd, hcs]; omega)
   have cls : ∀ {q : PathNodeId}, q ∈ (Y.addNode d "" (isProhibited φ)).alive →
       (q ∈ Y.alive ∧ q.id.step < T) ∨ (q ∈ Y.newRowIds d (isProhibited φ) ∧ q.id.step = T) := by
@@ -302,21 +311,17 @@ theorem entC_upOn (hb : Bounded φ) {k : NodeId} (hiY : SInvB Y) (hcs : Y.curren
     obtain ⟨a', hS, hpT, hpl⟩ := liftSel hb hT hdk hdm ha hq' hq
     exact ⟨a', hS, hpT, by rw [hpl _ hw]; exact hw'⟩
   -- NoProhib
-  have hnpA : NoProhib φ (Y.upOn d "" (isProhibited φ)) := by
+  have hnpA : NoProhib φ A := by
     intro x hx
     rcases cls (hsub.alive x hx) with ⟨h, _⟩ | ⟨h, _⟩
     · exact hnp x h
     · have := (List.mem_filter.mp h).2; simpa using this
-  -- el estado de la llegada: revisado (cerrado) o tal cual la fila
-  obtain ⟨T', hT'⟩ := upOn_eq (d := d) (title := "") (forb := isProhibited φ) hvY
-  have hcsA : (Y.upOn d "" (isProhibited φ)).current_step = T + 1 := by
+  have hcsA : A.current_step = T + 1 := by
     rw [hsub.step]; show Y.current_step + 1 = _; rw [hcs]
-  have hdirty : ((Y.addNode d "" (isProhibited φ)).setT T').dirty =
-      (Y.dirty || Y.skipsWindow d (isProhibited φ)) := rfl
   -- Snd
-  have hsndA : Snd φ (SelE φ (T + 1) d) (Y.upOn d "" (isProhibited φ)) := by
+  have hsndA : Snd φ (SelE φ (T + 1) d) A := by
     intro x w hxw
-    obtain ⟨hxa, hwa⟩ := hiA.edges x w hxw
+    obtain ⟨hxa, hwa⟩ := hiAe x w hxw
     have hxw' := hsub.adj _ _ hxw
     rcases cls (hsub.alive x hxa) with ⟨hxY, hxs⟩ | ⟨hxn, hxs⟩ <;>
       rcases cls (hsub.alive w hwa) with ⟨hwY, hws⟩ | ⟨hwn, hws⟩
@@ -333,12 +338,10 @@ theorem entC_upOn (hb : Bounded φ) {k : NodeId} (hiY : SInvB Y) (hcs : Y.curren
         obtain ⟨a', hS, _, hpl⟩ := liftSel hb hT hdk hdm hm hmp hpar
         exact ⟨a', hS, by rw [hpl _ hxs]; exact hmx, by rw [hpl _ hws]; exact hmw⟩
       · -- ventana saltada: la llegada revisada está cerrada y hay una cima común
-        have hiS : SInvB ((Y.addNode d "" (isProhibited φ)).setT T') := sInvB_setT hiN T'
-        have hdS : ((Y.addNode d "" (isProhibited φ)).setT T').dirty = true := by rw [hdirty, hsk]; simp
-        have hcl : ClosedState (Y.upOn d "" (isProhibited φ)) := by
-          rw [hT'] at hvA ⊢
-          exact closedState_reviewOn hdS hvA hiS.docs hiS.nodup hiS.below hiS.zero
-            (by show 2 ≤ Y.current_step + 1; rw [hcs]; omega)
+        have hcl : ClosedState A := by
+          rcases hcase with h | ⟨h, _⟩
+          · exact h
+          · rw [hsk] at h; cases h
         obtain ⟨n, hns, hxn, hwn⟩ := hcl.pair (y := x) (w := w) ⟨hxa, hwa, hxw⟩ T (by omega) (by rw [hcsA]; omega)
         have hnnew : n ∈ Y.newRowIds d (isProhibited φ) := by
           rcases cls (hsub.alive n hxn.2.1) with ⟨_, h⟩ | ⟨h, _⟩
@@ -367,15 +370,10 @@ theorem entC_upOn (hb : Bounded φ) {k : NodeId} (hiY : SInvB Y) (hcs : Y.curren
       obtain ⟨a', hS, hpT, _⟩ := liftSel hb hT hdk hdm ha hq' hq
       exact ⟨a', hS, by rw [hxs]; exact hpT, by rw [hxs]; exact hpT⟩
   -- PairCl
-  have hpairA : PairCl (Y.upOn d "" (isProhibited φ)) := by
-    cases hdS : ((Y.addNode d "" (isProhibited φ)).setT T').dirty
-    · -- el review no corre: la llegada es la fila tal cual
-      have hA : Y.upOn d "" (isProhibited φ) = (Y.addNode d "" (isProhibited φ)).setT T' := by
-        rw [hT']; unfold reviewOn; exact reviewFuelOn_skip (by rw [hdS, Bool.and_false]; simp)
-      have hsk : Y.skipsWindow d (isProhibited φ) = false := by
-        rw [hdirty] at hdS; simp only [Bool.or_eq_false_iff] at hdS; exact hdS.2
-      rw [hA]
-      show PairCl (Y.addNode d "" (isProhibited φ))
+  have hpairA : PairCl A := by
+    rcases hcase with hcl | ⟨hsk, hal, hed⟩
+    · exact pairCl_of_closed hcl hiAe
+    · refine pairCl_congr hal hed (by rw [hcsA]; show T + 1 = Y.current_step + 1; rw [hcs]) ?_
       have hcsN : (Y.addNode d "" (isProhibited φ)).current_step = T + 1 := by
         show Y.current_step + 1 = _; rw [hcs]
       -- un nodo de la fila y un vecino viejo tienen vecino común en cada paso
@@ -419,14 +417,73 @@ theorem entC_upOn (hb : Bounded φ) {k : NodeId} (hiY : SInvB Y) (hcs : Y.curren
           adj_addNode_row hxn hqa (by rw [hqs, hcs, hxs]; omega) hq (adj_refl _ _ hqa)
         obtain ⟨s, hss, h1, _⟩ := pcNew hxn hqa (by rw [hqs, hcs]; omega) hqx l h0 hl
         exact ⟨s, hss, h1, h1⟩
-    · -- el review corre: la llegada está cerrada
-      have hiS : SInvB ((Y.addNode d "" (isProhibited φ)).setT T') := sInvB_setT hiN T'
-      have hcl : ClosedState (Y.upOn d "" (isProhibited φ)) := by
-        rw [hT'] at hvA ⊢
-        exact closedState_reviewOn hdS hvA hiS.docs hiS.nodup hiS.below hiS.zero
-          (by show 2 ≤ Y.current_step + 1; rw [hcs]; omega)
-      exact pairCl_of_closed hcl hiA.edges
   exact ⟨hsndA, hpairA, hnpA⟩
+
+/-- **El UP `:on` conserva el invariante.** -/
+theorem entC_upOn (hb : Bounded φ) {k : NodeId} (hiY : SInvB Y) (hcs : Y.current_step = T) (hT : 1 ≤ T)
+    (hvY : Y.isValid = true) (hda : DocsAlive Y) (hdk : d ∈ sonsOfMap φ k) (hdm : d ∈ mapNodes φ T)
+    (hs : Snd φ (fun a => SelE φ T k a ∧ ∀ r ∈ reqOf φ d, selOfAssign φ a r.step = r) Y)
+    (hp : PairCl Y) (hnp : NoProhib φ Y)
+    (hvA : (Y.upOn d "" (isProhibited φ)).isValid = true) :
+    EntC φ (T + 1) d (Y.upOn d "" (isProhibited φ)) := by
+  have hd : d.step = Y.current_step := by rw [hcs]; exact mapNodes_step φ T d hdm
+  have hsub := sub_upOn_addNode (d := d) (title := "") (forb := isProhibited φ) hvY
+  have hiA : SInvB (Y.upOn d "" (isProhibited φ)) := sInvB_upOn hiY hd (by rw [hd, hcs]; omega)
+  have hiN : SInvB (Y.addNode d "" (isProhibited φ)) := sInvB_addNode hiY hd (by rw [hd, hcs]; omega)
+  obtain ⟨T', hT'⟩ := upOn_eq (d := d) (title := "") (forb := isProhibited φ) hvY
+  have hdirty : ((Y.addNode d "" (isProhibited φ)).setT T').dirty =
+      (Y.dirty || Y.skipsWindow d (isProhibited φ)) := rfl
+  refine entC_arrival hb hiY hcs hT hda hdk hdm hs hp hnp hsub hiA.edges ?_
+  cases hdS : ((Y.addNode d "" (isProhibited φ)).setT T').dirty
+  · right
+    have hA : Y.upOn d "" (isProhibited φ) = (Y.addNode d "" (isProhibited φ)).setT T' := by
+      rw [hT']; unfold reviewOn; exact reviewFuelOn_skip (by rw [hdS, Bool.and_false]; simp)
+    rw [hdirty] at hdS; simp only [Bool.or_eq_false_iff] at hdS
+    rw [hA]
+    exact ⟨hdS.2, rfl, rfl⟩
+  · left
+    have hiS : SInvB ((Y.addNode d "" (isProhibited φ)).setT T') := sInvB_setT hiN T'
+    rw [hT'] at hvA ⊢
+    exact closedState_reviewOn hdS hvA hiS.docs hiS.nodup hiS.below hiS.zero
+      (by show 2 ≤ Y.current_step + 1; rw [hcs]; omega)
+
+theorem docsAlive_up {g : GPathB} {d : NodeId} {title : String} {forb : PathNodeId → Bool} (hda : DocsAlive g)
+    (hv : (g.up d title forb).isValid = true) : DocsAlive (g.up d title forb) := by
+  unfold up at hv ⊢
+  split at hv
+  · rename_i hvg
+    rw [if_pos hvg]
+    exact docsAlive_review hv (Or.inl (docsAlive_addNode hda))
+  · rename_i hvg
+    rw [if_neg hvg]; exact hda
+
+/-- **El UP `:off` conserva el invariante.** -/
+theorem entC_up (hb : Bounded φ) {k : NodeId} (hiY : SInvB Y) (hcs : Y.current_step = T) (hT : 1 ≤ T)
+    (hvY : Y.isValid = true) (hda : DocsAlive Y) (hdk : d ∈ sonsOfMap φ k) (hdm : d ∈ mapNodes φ T)
+    (hs : Snd φ (fun a => SelE φ T k a ∧ ∀ r ∈ reqOf φ d, selOfAssign φ a r.step = r) Y)
+    (hp : PairCl Y) (hnp : NoProhib φ Y)
+    (hvA : (Y.up d "" (isProhibited φ)).isValid = true) :
+    EntC φ (T + 1) d (Y.up d "" (isProhibited φ)) := by
+  have hd : d.step = Y.current_step := by rw [hcs]; exact mapNodes_step φ T d hdm
+  have hsub := sub_up_addNode (d := d) (title := "") (forb := isProhibited φ) hvY
+  have hiA : SInvB (Y.up d "" (isProhibited φ)) := sInvB_up hiY hd (by rw [hd, hcs]; omega)
+  have hiN : SInvB (Y.addNode d "" (isProhibited φ)) := sInvB_addNode hiY hd (by rw [hd, hcs]; omega)
+  have hupe : Y.up d "" (isProhibited φ) = (Y.addNode d "" (isProhibited φ)).review := by
+    unfold up; rw [if_pos hvY]
+  have hdirty : (Y.addNode d "" (isProhibited φ)).dirty = (Y.dirty || Y.skipsWindow d (isProhibited φ)) := rfl
+  refine entC_arrival hb hiY hcs hT hda hdk hdm hs hp hnp hsub hiA.edges ?_
+  cases hdS : (Y.addNode d "" (isProhibited φ)).dirty
+  · right
+    have hA : Y.up d "" (isProhibited φ) = Y.addNode d "" (isProhibited φ) := by
+      rw [hupe]; unfold review; exact reviewFuel_skip (by rw [hdS, Bool.and_false]; simp)
+    rw [hdirty] at hdS; simp only [Bool.or_eq_false_iff] at hdS
+    rw [hA]
+    exact ⟨hdS.2, rfl, rfl⟩
+  · left
+    rw [hupe] at hvA ⊢
+    exact closedState_review hdS hvA hiN.docs hiN.nodup hiN.below hiN.zero
+      (by show 2 ≤ Y.current_step + 1; rw [hcs]; omega)
+
 
 end Up
 
