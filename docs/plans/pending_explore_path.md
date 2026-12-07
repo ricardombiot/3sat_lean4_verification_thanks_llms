@@ -1,7 +1,7 @@
 # Caminos pendientes: que el paso k+1 tenga nodos de caminos solución
 
 **Estado: camino 1 cerrado (el lector original decide Horn, dual-Horn y 2-SAT sin hipótesis; es sólido siempre);
-2–6 pendientes; 5: pasos 1–3 hechos, 4 reducido.** Creado 2026-12-07, rama `reader-window` (tras `9c310c3`); §1 actualizado tras `f579343`.
+2: anchura 2 hecha, falta el Lema 0 en w = 3; 5: aparcado (pasos 1–3 hechos; la hoja de un vivo no separa zombis); 3, 4, 6 pendientes.** Creado 2026-12-07, rama `reader-window` (tras `9c310c3`); §1 actualizado tras `f579343`.
 
 ## 0. El hueco, en una frase
 
@@ -149,6 +149,36 @@ toca la máquina.
 
 ## 2. El review como juego existencial de k piedras
 
+> **Avance (2026-12-07).** Se tomó la versión «resolución» (Atserias–Dalmau): review ⊇ resolución de anchura w.
+>
+> * **Lean** (`11e9751`, sin `sorry`, axiomas estándar).
+>   [`ResWidth.lean`](../../lean/improves_bingo/AbsSatBingo/Model/ResWidth.lean):
+>   [`ResW`](../../lean/improves_bingo/AbsSatBingo/Model/ResWidth.lean#L38),
+>   [`ClassRes φ w`](../../lean/improves_bingo/AbsSatBingo/Model/ResWidth.lean#L50) (sin refutación de anchura ≤ w de
+>   φ ∧ L ⟹ solución que cumple L), `resW_sound`, `classRes_mono`,
+>   [`classRes_of_classUP`](../../lean/improves_bingo/AbsSatBingo/Model/ResWidth.lean#L150) (w ≥ 2) y
+>   [`classRes_of_tdec`](../../lean/improves_bingo/AbsSatBingo/Model/ResWidth.lean#L435): **toda fórmula con
+>   descomposición de bolsas de 3 variables está en `ClassRes φ 3`, sin `tdCnf`**.
+>   [`ForbidOnRes.lean`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnRes.lean): `Res2` (anchura 2 sin resolver
+>   entre sí dos axiomas de 3 variables: esa es la restricción), el Lema 0 en w = 2
+>   ([`resp2_of_res2`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnRes.lean#L319), `not_res2Ref`),
+>   `noZombie_classRes2` y
+>   [`readerVerdict_iff_classRes2`](../../lean/improves_bingo/AbsSatBingo/Model/ForbidOnRes.lean#L409).
+> * **Medida** (`probe_res_width.jl`, `305341d`; 11 de 12 filas, `tri_td :on` cortada a las 2 h). Noción `pw` (ninguna
+>   pareja de vecinos vivos falsea la cláusula con lo que leen sus dos ventanas): 0 fallos en w = 2 y w = 3; en w = 4,
+>   6 fallos (chain4_cross `:off`, cláusulas de 4 variables tras fijar dos literales). Noción `clq` (camarillas
+>   parciales): falla desde w = 3 **incluso en los axiomas** (13 / 72 / 607), así que no es la noción buena. Ningún
+>   estado válido deriva la vacía en ninguna w. El vecino común a tres vivos (`ext3`) falla (clause_mix 90,
+>   chain4_cross ~1450): la prueba en w = 3 no puede pasar por él.
+> * **Aviso sobre `pw`** (revisado en el código de la sonda, `pw_falsified`): solo comprueba cláusulas cuyas
+>   variables leen **enteras** las dos ventanas de una pareja de vecinos. Una cláusula derivada que ninguna pareja
+>   lee entera nunca cuenta como fallo, así que «0 fallos en w = 3» puede ser en parte vacío. Falta contar esa
+>   cobertura (un `pw_out`, como el `win_out` que ya existe).
+>
+> **Abierto aquí:** (1) cobertura de `pw` en w = 3; (2) el Lema 0 en w = 3 con la noción que salga de (1). Con
+> `classRes_of_tdec`, eso daría **el lector original exacto en anchura de árbol ≤ 2 sin acolchado**; (3) `tri_td :on`;
+> (4) la dirección 2b, sin atacar.
+
 **Idea.** Los vivos tras el review se parecen a una **estrategia ganadora del defensor** en el juego existencial de k
 piedras (Kolaitis–Vardi): por cada asignación parcial pequeña que se le pida, el defensor tiene una respuesta
 compatible. Atserias–Dalmau: k-consistencia ⇔ el defensor gana con k piedras ⇔ no hay refutación por resolución de
@@ -272,6 +302,20 @@ tienen un grafo de punteros acíclico.
 >   **Abierto**: una condición sobre `φ` (árbol sin acolchar) que dé hojas. Se rompe en que ningún invariante de los
 >   estados visitados (`EntC`, `Coh`, `NoProhib`, lema 0) dice cuántos testigos tiene una exigencia, solo que hay uno.
 > * **Paso 5**: enunciado como pendiente (`TwistedCycle`, `TwistedObstruction`), sin atacar.
+> * **Hojas frente a H2′** (`a721ca6`, `LeafTwoWitness.lean`): `filterAll_eq_dropRev` (fijar = quitar los otros vivos
+>   del paso y revisar, si hay alguno). H2′ no sirve para dar hojas: vive en `:on` (lo que mata es la regla de tríos) y
+>   sus dos testigos son dos **pasos**, no dos vivos para una exigencia. La tabla de traducción está en el docstring.
+> * **Medida de hojas** (`probe_leaf_peel.jl`, `3d2cb50`, `:off`; visitados por `readG` y sus `dropRev` de un vivo;
+>   star2, tree3, tree9, deep4, tri, con y sin acolchar donde cupo, y clause_mix): **ningún estado con elección tiene
+>   una hoja**, ni en estados con camarilla (el lector termina con solución en todos). SecondWitness y «desmontable por
+>   hojas» solo se cumplen en estados con un vivo por paso, sin contenido. El 73–81 % de los testigos únicos son de
+>   pareja. `tree9_pad`, `deep4_pad` y `tri_td` no cupieron en memoria.
+>
+> **Lectura.** La hoja de un vivo es demasiado fina: los estados sanos tienen testigos únicos por todas partes, así
+> que «sin hojas» no separa zombis de estados con camarilla. El grano útil es el de un pin (todos los vivos de un id
+> de mapa en un paso), y a ese grano el zombi mínimo ya está descrito (`MinZombie.pin_invalid`: todo pin lo deja
+> inválido); decir algo más de él es volver al hueco original. **Camino aparcado**; quedan como piezas reutilizables
+> `ZombieFacts`, `MinZombie`, `filterAll_eq_dropRev` y `carried_of_peel`.
 
 **Idea.** Partir del primer pin que pierde todas las soluciones
 ([`exists_pinLoss_of_readG_none`](../../lean/improves_bingo/AbsSatBingo/Model/ReaderStuck.lean#L216),
@@ -323,10 +367,10 @@ positivos.
 | camino | cambia la máquina | clase que daría | primer lema | coste | relación |
 |---|---|---|---|---|---|
 | 1. 2-SAT / Horn | no | 2-SAT, Horn, dual-Horn: **hecho**, lector original sin hipótesis | siguiente: Horn renombrable | — | corolario de 2 |
-| 2. juego de k piedras | no | toda clase de anchura acotada | 2a: estado válido ⇒ estrategia | medio | generaliza 1 y la anchura de árbol |
+| 2. juego de k piedras | no | `ClassRes2` hecho; anchura ≤ 2 sin acolchar si sale w = 3 | Lema 0 en w = 3 (y cobertura de `pw`) | medio | generaliza 1 y la anchura de árbol |
 | 3. autorreducción | sí (lector) | toda clase donde el veredicto es exacto | `TDec` cerrada bajo unitarios | bajo en Lean, ×n en tiempo | separa decidir de construir |
 | 4. punteros de apoyo | sí (review) | — (cambia ∀ pin por ∃ pin) | `carried_of_acyclicPtr` | medio-alto | apoyo de 5 |
-| 5. zombi mínimo | no | sin ciclos retorcidos largos | zombi mínimo ⇒ ciclo | medio | cara negativa de 2 |
+| 5. zombi mínimo | no | — (reducción `famLeaf` sin clase que la cumpla) | aparcado: hojas medidas sin contenido | — | cara negativa de 2 |
 | 6. contar | sí | — | — | alto | aparcado |
 
 **Orden:** **1** (hecho) → **2** → **3**. Desde `readerVerdict_sound`, cada camino solo tiene que dar completitud. Los caminos
