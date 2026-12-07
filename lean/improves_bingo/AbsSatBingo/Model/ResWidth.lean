@@ -17,6 +17,9 @@ La generalización de la propagación unitaria (`Derives`, `ClassUP`) a la resol
   Atserias–Dalmau por Freuder: se añaden a `φ` las cláusulas derivadas cuyas variables caben en una bolsa; la
   descomposición sigue valiendo, y sin refutación esa fórmula tiene la consistencia 3 **en cada bolsa**, que es lo
   único que pide el orden de anchura 2 (`tdRank`). La búsqueda sin retroceso da la solución.
+* **`ResBag φ bags L`**, **`classResBag_of_tdec`**: esa prueba solo usa **resolución de bolsa** (toda cláusula que se
+  guarda cabe en una bolsa de la descomposición): la clase vale ya con esa resolución, más débil que `ResW φ 3`
+  (`resW_of_resBag`), y `classRes_of_tdec` es su corolario.
 -/
 
 namespace AbsSatBingo.Model
@@ -190,22 +193,85 @@ theorem clVar_iff {c : Clause} {z : Nat} : ClVar c z ↔ ∃ l ∈ lits c, l.v =
   · rintro (h | h | h) <;> simp [h]
   · rintro (h | h | h) <;> simp [h]
 
-open Classical in
-/-- **El cierre por bolsas**: `φ` y las cláusulas derivadas en anchura 3 cuyas variables caben en una bolsa. -/
-noncomputable def closeCnf (φ : Cnf) (bags : List (Nat × Nat × Nat)) (L : Lit → Prop) : Cnf :=
-  ⟨φ.nVars, φ.clauses ++ bags.flatMap fun t => (bagCls t).filter fun c => decide (ResW φ 3 L (lits c))⟩
+/-- `C` cabe en una bolsa (o es la vacía). -/
+def InBag (bags : List (Nat × Nat × Nat)) (C : WCl) : Prop :=
+  C = [] ∨ ∃ t ∈ bags, ∀ m ∈ C, BIn m.v t
 
-theorem mem_closeCnf {bags : List (Nat × Nat × Nat)} {L : Lit → Prop} {c : Clause} :
-    c ∈ (closeCnf φ bags L).clauses ↔
-      c ∈ φ.clauses ∨ ∃ t ∈ bags, (∀ l ∈ lits c, BIn l.v t) ∧ ResW φ 3 L (lits c) := by
+/-- **Resolución de bolsa** desde `φ ∧ L`: toda cláusula que se guarda tiene sus variables en una bolsa de `bags`.
+Es lo único que usa la prueba de `classRes_of_tdec` (Davis–Putnam en el orden de la descomposición). -/
+inductive ResBag (φ : Cnf) (bags : List (Nat × Nat × Nat)) (L : Lit → Prop) : WCl → Prop
+  | ax {c : Clause} : c ∈ φ.clauses → ResBag φ bags L (lits c)
+  | unit {l : Lit} : L l → ResBag φ bags L [l]
+  | res {l : Lit} {C₁ C₂ : WCl} : ResBag φ bags L C₁ → ResBag φ bags L C₂ → InBag bags (resolvent l C₁ C₂) →
+      ResBag φ bags L (resolvent l C₁ C₂)
+  | weak {C C' : WCl} : ResBag φ bags L C → (∀ m ∈ C, m ∈ C') → InBag bags C' → ResBag φ bags L C'
+
+/-- **La clase de la resolución de bolsa.** -/
+def ClassResBag (φ : Cnf) (bags : List (Nat × Nat × Nat)) : Prop :=
+  ∀ L : Lit → Prop, ¬ ResBag φ bags L [] → ∃ a, Sat a φ ∧ ∀ l, L l → litVal a l = true
+
+theorem widthLe_of_inBag {bags : List (Nat × Nat × Nat)} {C : WCl} (h : InBag bags C) : WidthLe 3 C := by
+  rcases h with rfl | ⟨t, -, ht⟩
+  · exact widthLe_of_length (by simp)
+  · exact ⟨[t.1, t.2.1, t.2.2], by simp, fun m hm => by
+      rcases ht m hm with e | e | e <;> simp [e]⟩
+
+/-- La resolución de bolsa es resolución de anchura 3. -/
+theorem resW_of_resBag {bags : List (Nat × Nat × Nat)} {L : Lit → Prop} {C : WCl} (h : ResBag φ bags L C) :
+    ResW φ 3 L C := by
+  induction h with
+  | ax hc => exact ResW.ax hc
+  | unit hl => exact ResW.unit hl
+  | res _ _ hw ih₁ ih₂ => exact ResW.res ih₁ ih₂ (widthLe_of_inBag hw)
+  | weak _ hs hw ih => exact ResW.weak ih hs (widthLe_of_inBag hw)
+
+/-- **Lo que pide la prueba por bolsas a un sistema de derivación** `Der` (con unitarios `L`): resolver dos cláusulas
+derivadas o axiomas y debilitar la resolvente a una cláusula de **≤ 2 variables** de una bolsa; los unitarios, como
+cláusula de bolsa; y dos unitarios contrarios dan la vacía. La resolución de bolsa lo cumple (`bagDer_resBag`), y
+también una resolución de anchura 2 que resuelve axiomas entre sí (`ForbidOnRes.lean`). -/
+structure BagDer (φ : Cnf) (bags : List (Nat × Nat × Nat)) (L : Lit → Prop) (Der : WCl → Prop) : Prop where
+  step : ∀ {C₀ C₁ C' : WCl} {x : Lit}, (Der C₀ ∨ ∃ c ∈ φ.clauses, C₀ = lits c) →
+    (Der C₁ ∨ ∃ c ∈ φ.clauses, C₁ = lits c) → (∀ m ∈ resolvent x C₀ C₁, m ∈ C') → WidthLe 2 C' →
+    InBag bags C' → Der C'
+  unit : ∀ {l : Lit}, L l → InBag bags [l, l, l] → Der [l, l, l]
+  clash : ∀ {l : Lit}, L l → L (litNeg l) → Der []
+
+theorem inBag_sub {bags : List (Nat × Nat × Nat)} {C C' : WCl} (hs : ∀ m ∈ C, m ∈ C') (h : InBag bags C') :
+    InBag bags C := by
+  rcases h with rfl | ⟨t, ht, h⟩
+  · exact Or.inl (List.eq_nil_iff_forall_not_mem.mpr fun m hm => by simpa using hs m hm)
+  · exact Or.inr ⟨t, ht, fun m hm => h m (hs m hm)⟩
+
+/-- La resolución de bolsa cumple lo que pide la prueba por bolsas. -/
+theorem bagDer_resBag (bags : List (Nat × Nat × Nat)) (L : Lit → Prop) : BagDer φ bags L (ResBag φ bags L) where
+  step h₀ h₁ hs _ hb := by
+    have d : ∀ {C}, (ResBag φ bags L C ∨ ∃ c ∈ φ.clauses, C = lits c) → ResBag φ bags L C := fun {C} h => by
+      rcases h with h | ⟨c, hc, rfl⟩
+      · exact h
+      · exact ResBag.ax hc
+    exact ResBag.weak (ResBag.res (d h₀) (d h₁) (inBag_sub hs hb)) hs hb
+  unit hl hb := ResBag.weak (ResBag.unit hl) (fun m hm => by simp at hm; simp [hm]) hb
+  clash {l} h₁ h₂ := by
+    have e : resolvent l [l] [litNeg l] = [] := by simp [resolvent]
+    rw [← e]
+    exact ResBag.res (ResBag.unit h₁) (ResBag.unit h₂) (Or.inl e)
+
+open Classical in
+/-- **El cierre por bolsas**: `φ` y las cláusulas de bolsa que deriva `Der`. -/
+noncomputable def closeCnf (φ : Cnf) (bags : List (Nat × Nat × Nat)) (Der : WCl → Prop) : Cnf :=
+  ⟨φ.nVars, φ.clauses ++ bags.flatMap fun t => (bagCls t).filter fun c => decide (Der (lits c))⟩
+
+theorem mem_closeCnf {bags : List (Nat × Nat × Nat)} {Der : WCl → Prop} {c : Clause} :
+    c ∈ (closeCnf φ bags Der).clauses ↔
+      c ∈ φ.clauses ∨ ∃ t ∈ bags, (∀ l ∈ lits c, BIn l.v t) ∧ Der (lits c) := by
   simp only [closeCnf, List.mem_append, List.mem_flatMap, List.mem_filter, mem_bagCls, decide_eq_true_eq]
 
-/-- Toda cláusula del cierre se deriva. -/
-theorem resW_of_closeCnf {bags : List (Nat × Nat × Nat)} {L : Lit → Prop} {c : Clause}
-    (h : c ∈ (closeCnf φ bags L).clauses) : ResW φ 3 L (lits c) := by
+/-- Toda cláusula del cierre se deriva o es un axioma. -/
+theorem der_of_closeCnf {bags : List (Nat × Nat × Nat)} {Der : WCl → Prop} {c : Clause}
+    (h : c ∈ (closeCnf φ bags Der).clauses) : Der (lits c) ∨ ∃ c' ∈ φ.clauses, lits c = lits c' := by
   rcases mem_closeCnf.mp h with h | ⟨_, _, _, h⟩
-  · exact ResW.ax h
-  · exact h
+  · exact Or.inr ⟨c, h, rfl⟩
+  · exact Or.inl h
 
 theorem tbag_of_mem {bags : List (Nat × Nat × Nat)} {t : Nat × Nat × Nat} (ht : t ∈ bags) :
     ∃ i, ∀ z, BIn z t → TBag bags (.var i) z := by
@@ -215,7 +281,7 @@ theorem tbag_of_mem {bags : List (Nat × Nat × Nat)} {t : Nat × Nat × Nat} (h
 namespace TDec
 
 /-- La descomposición de `φ` lo es también del cierre por bolsas (mismas bolsas, mismo árbol). -/
-def close (D : TDec φ) (L : Lit → Prop) : TDec (closeCnf φ D.bags L) where
+def close (D : TDec φ) (Der : WCl → Prop) : TDec (closeCnf φ D.bags Der) where
   bags := D.bags
   T := D.T
   root := D.root
@@ -232,7 +298,7 @@ def close (D : TDec φ) (L : Lit → Prop) : TDec (closeCnf φ D.bags L) where
   allv := D.allv
   bnd := D.bnd
 
-theorem bounded_close (hb : Bounded φ) (D : TDec φ) (L : Lit → Prop) : Bounded (closeCnf φ D.bags L) := by
+theorem bounded_close (hb : Bounded φ) (D : TDec φ) (Der : WCl → Prop) : Bounded (closeCnf φ D.bags Der) := by
   intro c hc
   rcases mem_closeCnf.mp hc with h | ⟨t, ht, hl, _⟩
   · exact hb c h
@@ -262,17 +328,17 @@ theorem litVal_upd_ne {a : Assign} {x : Nat} {b : Bool} {m : Lit} (h : m.v ≠ x
 `S` (a lo sumo dos variables de una bolsa) se extiende a otra variable `x` de la misma bolsa. Si los dos valores de
 `x` fallan, las dos cláusulas que fallan se resuelven sobre `x`: la resolvente vive en `S`, la falsea `a`, se deriva
 en anchura 3 y cabe en la bolsa, así que está en el cierre y `a` no era consistente. -/
-theorem ext_bag (D : TDec φ) {L : Lit → Prop} (hR : ¬ ResRef φ 3 L) {t : Nat × Nat × Nat} (ht : t ∈ D.bags)
+theorem ext_bag (D : TDec φ) {L : Lit → Prop} {Der : WCl → Prop} (hD : BagDer φ D.bags L Der) (hR : ¬ Der []) {t : Nat × Nat × Nat} (ht : t ∈ D.bags)
     {S : List Nat} (hS : S.length ≤ 2) (hSt : ∀ z ∈ S, BIn z t) {x : Nat} (hxt : BIn x t) {a : Assign}
-    (ha : ConsOn (closeCnf φ D.bags L) (· ∈ S) a) :
-    ∃ b, Agree (· ∈ S) a b ∧ ConsOn (closeCnf φ D.bags L) (fun z => z ∈ S ∨ z = x) b := by
+    (ha : ConsOn (closeCnf φ D.bags Der) (· ∈ S) a) :
+    ∃ b, Agree (· ∈ S) a b ∧ ConsOn (closeCnf φ D.bags Der) (fun z => z ∈ S ∨ z = x) b := by
   by_cases hxS : x ∈ S
   · exact ⟨a, fun _ _ => rfl, consOn_mono (fun z hz => by rcases hz with h | rfl; exact h; exact hxS) ha⟩
   have agr : ∀ v, Agree (· ∈ S) a (upd a x v) := fun v z hz => by
     have : z ≠ x := fun e => hxS (e ▸ hz)
     simp [upd, this]
   refine Classical.byContradiction fun hno => ?_
-  have fail : ∀ v, ∃ c ∈ (closeCnf φ D.bags L).clauses, (∀ z, ClVar c z → z ∈ S ∨ z = x) ∧
+  have fail : ∀ v, ∃ c ∈ (closeCnf φ D.bags Der).clauses, (∀ z, ClVar c z → z ∈ S ∨ z = x) ∧
       ∀ m ∈ lits c, litVal (upd a x v) m = false := by
     intro v
     refine Classical.byContradiction fun hc => hno ⟨upd a x v, agr v, fun c hcl hcv => ?_⟩
@@ -307,15 +373,15 @@ theorem ext_bag (D : TDec φ) {L : Lit → Prop} (hR : ¬ ResRef φ 3 L) {t : Na
     rcases mem_resolvent.mp hm with ⟨h, hne⟩ | ⟨h, hne⟩
     · exact side false c0 hv0 hf0 m h hne
     · exact side true c1 hv1 hf1 m h hne
-  have hder : ResW φ 3 L R :=
-    ResW.res (resW_of_closeCnf hc0) (resW_of_closeCnf hc1) ⟨S, by omega, fun m hm => (hR' m hm).1⟩
+  have hder : ∀ C' : WCl, (∀ m ∈ R, m ∈ C') → WidthLe 2 C' → InBag D.bags C' → Der C' :=
+    fun _ h1 h2 h3 => hD.step (der_of_closeCnf hc0) (der_of_closeCnf hc1) h1 h2 h3
   -- la resolvente como cláusula de tres literales de la bolsa
   have pad : ∃ cR : Clause, (∀ m ∈ R, m ∈ lits cR) ∧ (∀ l ∈ lits cR, l.v ∈ S) ∧
       ∀ l ∈ lits cR, litVal a l = false := by
     match S, hS with
     | [], _ =>
       have hRe : R = [] := List.eq_nil_iff_forall_not_mem.mpr fun m hm => by simpa using (hR' m hm).1
-      exact absurd (show ResW φ 3 L [] from hRe ▸ hder) hR
+      exact absurd (hder [] (fun m hm => by rw [hRe] at hm; cases hm) (widthLe_of_length (by simp)) (Or.inl rfl)) hR
     | [y], _ =>
       refine ⟨⟨falseLit a y, falseLit a y, falseLit a y⟩, fun m hm => ?_, ?_, ?_⟩
       · obtain ⟨h1, h2⟩ := hR' m hm
@@ -340,9 +406,9 @@ theorem ext_bag (D : TDec φ) {L : Lit → Prop} (hR : ¬ ResRef φ 3 L) {t : Na
         · exact litVal_falseLit a z
     | _ :: _ :: _ :: _, h => simp at h
   obtain ⟨cR, hsub, hvS, hfa⟩ := pad
-  have hcR : cR ∈ (closeCnf φ D.bags L).clauses :=
+  have hcR : cR ∈ (closeCnf φ D.bags Der).clauses :=
     mem_closeCnf.mpr (Or.inr ⟨t, ht, fun l hl => hSt _ (hvS l hl),
-      ResW.weak hder hsub ⟨S, by omega, hvS⟩⟩)
+      hder _ hsub ⟨S, hS, hvS⟩ (Or.inr ⟨t, ht, fun l hl => hSt _ (hvS l hl)⟩)⟩)
   have hsat := ha cR hcR (fun z hz => by
     obtain ⟨l, hl, rfl⟩ := clVar_iff.mp hz; exact hvS l hl)
   rcases hsat with h | h | h
@@ -351,55 +417,55 @@ theorem ext_bag (D : TDec φ) {L : Lit → Prop} (hR : ¬ ResRef φ 3 L) {t : Na
   · rw [hfa _ (by simp [lits])] at h; cases h
 
 
-theorem closeCnf_nVars (bags : List (Nat × Nat × Nat)) (L : Lit → Prop) : (closeCnf φ bags L).nVars = φ.nVars :=
+theorem closeCnf_nVars (bags : List (Nat × Nat × Nat)) (Der : WCl → Prop) : (closeCnf φ bags Der).nVars = φ.nVars :=
   rfl
 
 /-- **Sin retroceso en el cierre**, en el orden `tdRank` (Freuder, con la consistencia 3 solo en la bolsa de la cima
 de cada variable, que es donde están sus padres). -/
-theorem dirExt_close (hb : Bounded φ) (D : TDec φ) {L : Lit → Prop} (hR : ¬ ResRef φ 3 L) :
-    DirExt (closeCnf φ D.bags L) (D.close L).tdRank := by
-  have hb' := TDec.bounded_close hb D L
-  have hinj := (D.close L).tdRank_inj
+theorem dirExt_close (hb : Bounded φ) (D : TDec φ) {L : Lit → Prop} {Der : WCl → Prop} (hD : BagDer φ D.bags L Der)
+    (hR : ¬ Der []) : DirExt (closeCnf φ D.bags Der) (D.close Der).tdRank := by
+  have hb' := TDec.bounded_close hb D Der
+  have hinj := (D.close Der).tdRank_inj
   intro n a ha
-  by_cases hx : ∃ x, (D.close L).tdRank x = n
+  by_cases hx : ∃ x, (D.close Der).tdRank x = n
   · obtain ⟨x, rfl⟩ := hx
     by_cases hxN : x < φ.nVars
-    · obtain ⟨t0, ht0⟩ := (D.close L).allv x hxN
-      have hxtop := ((D.close L).anc_top _ t0 (Nat.le_refl _) ht0).2
-      cases htop : (D.close L).top x with
+    · obtain ⟨t0, ht0⟩ := (D.close Der).allv x hxN
+      have hxtop := ((D.close Der).anc_top _ t0 (Nat.le_refl _) ht0).2
+      cases htop : (D.close Der).top x with
       | cls j => rw [htop] at hxtop; exact hxtop.elim
       | var i =>
         rw [htop] at hxtop
         obtain ⟨tr, htr, hin⟩ := hxtop
         have htrm : tr ∈ D.bags := List.mem_of_getElem? htr
         let Lb : List Nat := [tr.1, tr.2.1, tr.2.2]
-        let Par := Lb.filter fun z => decide ((D.close L).tdRank z < (D.close L).tdRank x)
-        have memP : ∀ {z}, z ∈ Par ↔ z ∈ Lb ∧ (D.close L).tdRank z < (D.close L).tdRank x := by
+        let Par := Lb.filter fun z => decide ((D.close Der).tdRank z < (D.close Der).tdRank x)
+        have memP : ∀ {z}, z ∈ Par ↔ z ∈ Lb ∧ (D.close Der).tdRank z < (D.close Der).tdRank x := by
           intro z; simp only [Par, List.mem_filter, decide_eq_true_eq]
         have inLb : ∀ {z}, BIn z tr → z ∈ Lb := fun {z} h => by
           simp only [Lb, BIn] at h ⊢; rcases h with e | e | e <;> simp [e]
         have hlen : Par.length ≤ 2 := by
-          have := filter_len_lt (p := fun z => decide ((D.close L).tdRank z < (D.close L).tdRank x)) (inLb hin) (by simp)
+          have := filter_len_lt (p := fun z => decide ((D.close Der).tdRank z < (D.close Der).tdRank x)) (inLb hin) (by simp)
           simp only [Lb, List.length_cons, List.length_nil] at this
           exact Nat.le_of_lt_succ this
         have hPb : ∀ z ∈ Par, BIn z tr := fun z hz => by
           have := (memP.mp hz).1
           simp only [Lb, List.mem_cons, List.not_mem_nil, or_false] at this
           simp only [BIn]; exact this
-        obtain ⟨b', hab', hb'c⟩ := ext_bag D hR htrm hlen hPb hin (consOn_mono (fun z hz => (memP.mp hz).2) ha)
+        obtain ⟨b', hab', hb'c⟩ := ext_bag D hD hR htrm hlen hPb hin (consOn_mono (fun z hz => (memP.mp hz).2) ha)
         refine ⟨upd a x (b' x), fun z hz => ?_, fun c hcl hcV => ?_⟩
         · have : z ≠ x := fun e => by subst e; omega
           simp [upd, this]
         · by_cases hcx : ClVar c x
           · have hin' : ∀ z, ClVar c z → z ≠ x → z ∈ Par := fun z hz hzx => by
-              have hbag := (D.close L).clause_in_top hb' hcl hcx (fun z hz => by have := hcV z hz; omega) hz
+              have hbag := (D.close Der).clause_in_top hb' hcl hcx (fun z hz => by have := hcV z hz; omega) hz
               rw [htop] at hbag
               obtain ⟨tr', htr', hin''⟩ := hbag
               rw [htr] at htr'
               cases htr'
               refine memP.mpr ⟨inLb hin'', ?_⟩
               have h1 := hcV z hz
-              have h2 : (D.close L).tdRank z ≠ (D.close L).tdRank x := fun e => hzx (hinj z x e)
+              have h2 : (D.close Der).tdRank z ≠ (D.close Der).tdRank x := fun e => hzx (hinj z x e)
               omega
             refine satClause_congr (a := b') (fun z hz => ?_) (hb'c c hcl (fun z hz => ?_))
             · by_cases e : z = x
@@ -409,10 +475,10 @@ theorem dirExt_close (hb : Bounded φ) (D : TDec φ) {L : Lit → Prop} (hR : ¬
             · by_cases e : z = x
               · exact Or.inr e
               · exact Or.inl (hin' z hz e)
-          · have hpre : ∀ z, ClVar c z → (D.close L).tdRank z < (D.close L).tdRank x := fun z hz => by
+          · have hpre : ∀ z, ClVar c z → (D.close Der).tdRank z < (D.close Der).tdRank x := fun z hz => by
               have h1 := hcV z hz
               have h2 : z ≠ x := fun e => hcx (e ▸ hz)
-              have h3 : (D.close L).tdRank z ≠ (D.close L).tdRank x := fun e => h2 (hinj z x e)
+              have h3 : (D.close Der).tdRank z ≠ (D.close Der).tdRank x := fun e => h2 (hinj z x e)
               omega
             refine satClause_congr (a := a) (fun z hz => ?_) (ha c hcl hpre)
             have : z ≠ x := fun e => hcx (e ▸ hz)
@@ -422,31 +488,31 @@ theorem dirExt_close (hb : Bounded φ) (D : TDec φ) {L : Lit → Prop} (hR : ¬
         obtain ⟨b1, b2, b3⟩ := hb' c hcl
         rcases hz with rfl | rfl | rfl <;> assumption
       have h1 := hcV z hz
-      have h2 : (D.close L).tdRank z ≠ (D.close L).tdRank x := fun e => by
+      have h2 : (D.close Der).tdRank z ≠ (D.close Der).tdRank x := fun e => by
         have := hinj z x e; subst this; exact hxN hzN
       omega
   · refine ⟨a, fun _ _ => rfl, fun c hcl hcV => ha c hcl (fun z hz => ?_)⟩
     have h1 := hcV z hz
-    have h2 : (D.close L).tdRank z ≠ n := fun e => hx ⟨z, e⟩
+    have h2 : (D.close Der).tdRank z ≠ n := fun e => hx ⟨z, e⟩
     omega
 
-/-- **Anchura de árbol ≤ 2 está en `ClassRes φ 3`**, sin acolchado: si `φ ∧ L` no se refuta en anchura 3, el cierre
-por bolsas tiene solución (Freuder en el orden `tdRank`), y esa solución cumple `φ` y `L`. -/
-theorem classRes_of_tdec (hb : Bounded φ) (D : TDec φ) : ClassRes φ 3 := by
-  intro L hR
+/-- **La prueba por bolsas, para cualquier sistema `Der` que cumpla `BagDer`**: si `Der` no deriva la vacía desde
+`φ ∧ L`, el cierre por bolsas tiene solución (Freuder en el orden `tdRank`), y esa solución cumple `φ` y `L`. -/
+theorem classDer_of_tdec (hb : Bounded φ) (D : TDec φ) {L : Lit → Prop} {Der : WCl → Prop}
+    (hD : BagDer φ D.bags L Der) (hR : ¬ Der []) : ∃ a, Sat a φ ∧ ∀ l, L l → litVal a l = true := by
   classical
-  have hb' := TDec.bounded_close hb D L
-  have hN : ∀ c ∈ (closeCnf φ D.bags L).clauses, ∀ z, ClVar c z → (D.close L).tdRank z < (D.close L).depB * φ.nVars := by
+  have hb' := TDec.bounded_close hb D Der
+  have hN : ∀ c ∈ (closeCnf φ D.bags Der).clauses, ∀ z, ClVar c z → (D.close Der).tdRank z < (D.close Der).depB * φ.nVars := by
     intro c hc' z hz
     obtain ⟨b1, b2, b3⟩ := hb' c hc'
     have hzN : z < φ.nVars := by rcases hz with rfl | rfl | rfl <;> assumption
-    have h1 := (D.close L).dep_lt_depB hzN
-    have h2 : ((D.close L).T.dep ((D.close L).top z) + 1) * φ.nVars ≤ (D.close L).depB * φ.nVars := Nat.mul_le_mul_right _ h1
+    have h1 := (D.close Der).dep_lt_depB hzN
+    have h2 : ((D.close Der).T.dep ((D.close Der).top z) + 1) * φ.nVars ≤ (D.close Der).depB * φ.nVars := Nat.mul_le_mul_right _ h1
     rw [Nat.add_mul, Nat.one_mul] at h2
     unfold TDec.tdRank
     simp only [closeCnf_nVars, hzN, if_true]
     omega
-  obtain ⟨b, -, hbs⟩ := sat_of_dirExt (dirExt_close hb D hR) hN 0 (fun _ => false)
+  obtain ⟨b, -, hbs⟩ := sat_of_dirExt (dirExt_close hb D hD hR) hN 0 (fun _ => false)
     (fun c _ hcV => by have := hcV c.l1.v (Or.inl rfl); omega)
   let b' : Assign := fun v => if v < φ.nVars then b v else decide (L ⟨v, true⟩)
   have agree : ∀ c ∈ φ.clauses, Agree (ClVar c) b b' := fun c hc z hz => by
@@ -461,13 +527,14 @@ theorem classRes_of_tdec (hb : Bounded φ) (D : TDec φ) : ClassRes φ 3 := by
     | cls j => exact htv.elim
     | var i =>
       obtain ⟨tr, htr, hin⟩ := htv
-      have hc : (⟨l, l, l⟩ : Clause) ∈ (closeCnf φ D.bags L).clauses :=
+      have hc : (⟨l, l, l⟩ : Clause) ∈ (closeCnf φ D.bags Der).clauses :=
         mem_closeCnf.mpr (Or.inr ⟨tr, List.mem_of_getElem? htr,
           fun m hm => by
             simp only [lits, List.mem_cons, List.not_mem_nil, or_false, or_self] at hm
             rw [hm]; exact hin,
-          ResW.weak (ResW.unit hl) (fun m hm => by simp at hm; simp [lits, hm])
-            (widthLe_of_length (by simp [lits]))⟩)
+          hD.unit hl (Or.inr ⟨tr, List.mem_of_getElem? htr, fun m hm => by
+              simp only [List.mem_cons, List.not_mem_nil, or_false, or_self] at hm
+              rw [hm]; exact hin⟩)⟩)
       have hlb : litVal b l = true := by
         rcases hbs _ hc with h | h | h <;> exact h
       have e : litVal b' l = litVal b l := by simp [litVal, b', hlN]
@@ -475,13 +542,18 @@ theorem classRes_of_tdec (hb : Bounded φ) (D : TDec φ) : ClassRes φ 3 := by
   · obtain ⟨v, p⟩ := l
     simp only at hlN
     cases p
-    · have hn : ¬ L ⟨v, true⟩ := fun ht => hR (by
-        have e : resolvent ⟨v, true⟩ [⟨v, true⟩] [⟨v, false⟩] = [] := by simp [resolvent, litNeg]
-        unfold ResRef; rw [← e]
-        exact ResW.res (ResW.unit ht) (ResW.unit hl) (by rw [e]; exact widthLe_of_length (by simp)))
+    · have hn : ¬ L ⟨v, true⟩ := fun ht => hR (hD.clash ht (by simpa [litNeg] using hl))
       simp [litVal, b', hlN, hn]
     · simp [litVal, b', hlN, hl]
 
+
+/-- **Anchura de árbol ≤ 2 está en `ClassResBag φ D.bags`**, sin acolchado. -/
+theorem classResBag_of_tdec (hb : Bounded φ) (D : TDec φ) : ClassResBag φ D.bags :=
+  fun L hR => classDer_of_tdec hb D (bagDer_resBag D.bags L) hR
+
+/-- **Anchura de árbol ≤ 2 está en `ClassRes φ 3`**, sin acolchado (la resolución de bolsa es de anchura 3). -/
+theorem classRes_of_tdec (hb : Bounded φ) (D : TDec φ) : ClassRes φ 3 :=
+  fun L hR => classResBag_of_tdec hb D L (fun h => hR (resW_of_resBag h))
 
 -- ============================================================
 -- Guardas de axiomas
@@ -498,5 +570,11 @@ info: 'AbsSatBingo.Model.classRes_of_tdec' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms classRes_of_tdec
+
+/--
+info: 'AbsSatBingo.Model.classResBag_of_tdec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms classResBag_of_tdec
 
 end AbsSatBingo.Model
