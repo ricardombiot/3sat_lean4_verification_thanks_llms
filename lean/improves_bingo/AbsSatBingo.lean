@@ -201,3 +201,5 @@ import AbsSatBingo.Model.Freuder
 import AbsSatBingo.Model.FreuderTD
 import AbsSatBingo.Model.FreuderProj
 import AbsSatBingo.Model.MachineProj
+import AbsSatBingo.Model.ZombieMin
+import AbsSatBingo.Model.SupportGraph

@@ -1,7 +1,7 @@
 # Caminos pendientes: que el paso k+1 tenga nodos de caminos solución
 
 **Estado: camino 1 cerrado (el lector original decide Horn, dual-Horn y 2-SAT sin hipótesis; es sólido siempre);
-2–6 pendientes.** Creado 2026-12-07, rama `reader-window` (tras `9c310c3`); §1 actualizado tras `f579343`.
+2–6 pendientes; 5: pasos 1–3 hechos, 4 reducido.** Creado 2026-12-07, rama `reader-window` (tras `9c310c3`); §1 actualizado tras `f579343`.
 
 ## 0. El hueco, en una frase
 
@@ -252,6 +252,26 @@ tienen un grafo de punteros acíclico.
 ---
 
 ## 5. El zombi mínimo
+
+> **Avance (2026-12-07).** Módulos nuevos [`ZombieMin.lean`](../../lean/improves_bingo/AbsSatBingo/Model/ZombieMin.lean) y
+> [`SupportGraph.lean`](../../lean/improves_bingo/AbsSatBingo/Model/SupportGraph.lean); sin `sorry`, axiomas estándar; sin sondas.
+>
+> * **Paso 1**: `ZombieFacts` reúne lo sabido de un zombi visitado (cerrado, `Coh`, `NoProhib`, lema 0, pines del
+>   lector, `φ ∧ pines` y `φ ∧ literales fijados` insatisfacibles); `zombieFacts_of_readG_none`.
+> * **Paso 2**: quitar un vivo = `dropRev` (las víctimas de `filterRequire` dadas a mano, y review). `DropFam` cierra
+>   los zombis visitados bajo `dropRev` y pin; `MinZombie` = medida mínima; `exists_minZombie_of_readG_none`.
+>   Local: `MinZombie.drop_invalid` (quitar cualquier vivo y revisar deja el estado inválido) y
+>   `MinZombie.pin_invalid` (todo pin en un paso con elección lo deja inválido).
+> * **Paso 3**: `SuppG z V a y` = `y` es el único testigo de alguna exigencia del cierre de `a`. `closedOn_erase`,
+>   `MinZombie.supp` (ninguna hoja), `MinZombie.cycle` (hay ciclo). Forma contrapositiva: `carried_of_peel`
+>   (desmontable por hojas ⟹ camarilla; generaliza `carried_of_spine`) y `carried_of_acyclicOn`. La forma estática
+>   «sin ciclos ⟹ camarilla» **no** vale tal cual: una camarilla con un vivo por paso tiene ciclos, y quitar una hoja
+>   puede volver único a otro testigo; por eso la hipótesis es hereditaria.
+> * **Paso 4 (solo la reducción)**: `readerVerdict_iff_of_famLeaf` / `_famAcyclic` (el lector decide si todo zombi de
+>   la familia tiene una hoja / no tiene ciclos); `famLeaf_of_classUP` comprueba que el camino 1 cae dentro.
+>   **Abierto**: una condición sobre `φ` (árbol sin acolchar) que dé hojas. Se rompe en que ningún invariante de los
+>   estados visitados (`EntC`, `Coh`, `NoProhib`, lema 0) dice cuántos testigos tiene una exigencia, solo que hay uno.
+> * **Paso 5**: enunciado como pendiente (`TwistedCycle`, `TwistedObstruction`), sin atacar.
 
 **Idea.** Partir del primer pin que pierde todas las soluciones
 ([`exists_pinLoss_of_readG_none`](../../lean/improves_bingo/AbsSatBingo/Model/ReaderStuck.lean#L216),
